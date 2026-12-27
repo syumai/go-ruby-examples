@@ -122,3 +122,9 @@ parallel access or cross-process locking semantics.
 See [Rails verification](rails/README.md#tests) for the seven Rails component
 selections and their compatibility helpers. The Rails suite uses unchanged
 upstream assertions. It does not cover the entire Rails repository.
+
+## Native extension compatibility
+
+Use `make native-plan` to check source selection for 12 pinned upstream lockfiles.
+Use `make native-compat` to cross-compile and test their supported extensions.
+See the [test scope](compatibility/README.md) and [recorded results](results/native-compatibility.txt).

@@ -8,13 +8,13 @@ Bundler 4.0.9, frozen, /url/Gemfile.lock, 88 specs
 /url/test/models/click_test.rb
 /url/test/models/link_test.rb
 
-Run options: --seed 42953
+Run options: --seed 44981
 
 # Running:
 
 ..................
 
-Finished in 7.805298s, 2.3061 runs/s, 12.1712 assertions/s.
+Finished in 10.141789s, 1.7748 runs/s, 9.3672 assertions/s.
 18 runs, 95 assertions, 0 failures, 0 errors, 0 skips
 
 HTTP checks (RAILS_ENV=production)

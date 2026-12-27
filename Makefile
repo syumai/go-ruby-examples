@@ -33,3 +33,9 @@ shortener-build: gruby
 	bash rails-url-shortener/native.sh
 shortener-test: shortener
 	python3 rails-url-shortener/verify.py
+
+.PHONY: native-plan native-compat
+native-plan: gruby
+	python3 compatibility/run.py --plan
+native-compat: gruby
+	python3 compatibility/run.py
