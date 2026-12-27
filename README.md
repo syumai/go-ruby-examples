@@ -10,6 +10,13 @@ separate directory and a standard Rack entry point.
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
 | Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | ERB, encrypted sessions and Active Record with SQLite3 |
 
+## External Rails application
+
+Run `make shortener-test` to execute the complete application suite of
+[Rodzman’s Rails URL Shortener](rails-url-shortener/README.md), exercise its
+HTTP API and check click statistics after restarting. These tests are
+separate from the framework selections below.
+
 ## Run
 
 Use Go 1.26 or newer (tested with 1.27.5), Python 3.10+, Make and two sibling

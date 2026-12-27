@@ -25,3 +25,13 @@ verify: test libraries suites
 .PHONY: restart
 restart: build
 	python3 restart_test.py
+
+.PHONY: shortener-build
+shortener-build:
+	CGO_ENABLED=0 go build $(FLAGS) -o bin/shortener ./rails-url-shortener
+
+.PHONY: shortener shortener-test
+shortener: prepare shortener-build
+	python3 rails-url-shortener/prepare.py
+shortener-test: shortener gruby
+	python3 rails-url-shortener/verify.py

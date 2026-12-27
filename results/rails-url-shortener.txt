@@ -1,0 +1,26 @@
+/url/test/controllers/api/v1/links_controller_test.rb
+/url/test/controllers/redirects_controller_test.rb
+/url/test/models/click_test.rb
+/url/test/models/link_test.rb
+
+Run options: --seed 53280
+
+# Running:
+
+..................
+
+Finished in 4.903194s, 3.6711 runs/s, 19.3751 assertions/s.
+
+18 runs, 95 assertions, 0 failures, 0 errors, 0 skips
+
+HTTP checks (RAILS_ENV=production)
+GET /up -> 200
+POST /api/v1/links -> 201
+GET /demo -> 302
+POST /api/v1/links -> 422
+GET /missing -> 404
+GET /api/v1/links/demo/stats -> 200
+total_clicks = 1
+After restart with the same SQLite database
+GET /api/v1/links/demo/stats -> 200
+total_clicks = 1
