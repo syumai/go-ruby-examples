@@ -1,12 +1,7 @@
 # Limited response parsers for Action Dispatch, not a general DOM implementation.
 require "go_services"
-require "rexml/document"
 module Nokogiri
-  module XML
-    class Document < REXML::Document
-      def self.parse(text) = new(text)
-    end
-  end
+  autoload :XML, "nokogiri_xml"
   module HTML4
     class Document
       def self.parse(text) = new(text)

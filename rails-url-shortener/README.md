@@ -6,7 +6,9 @@ aggregating traffic. The [preparation script](prepare.py) checks the SHA-256
 of the source archive before extracting it into .cache/oss-guest/url.
 The upstream source, tests, test helper and license remain unchanged.
 
-From the examples repository root with a sibling go-ruby checkout, run
+Preparation needs a host Ruby with RubyGems to read package metadata and
+a system zoneinfo directory at /usr/share/zoneinfo. From the examples
+repository root with a sibling go-ruby checkout, run
 
 ```sh
 make shortener-test
@@ -43,15 +45,34 @@ above when testing. Use a dedicated directory and one writer. Omit -data-dir
 to start with a new guest database each time. Set a stable SECRET_KEY_BASE to
 preserve the visitor hashing salt across restarts.
 
-## Runtime differences
+## Frozen upstream bundle
 
-The pinned project specifies Ruby 3.3.6 and locks Rails 8.1.3.1 and sqlite3
-2.9.6. The guest uses CRuby 4.1.0, Rails 8.1.4.1 and sqlite3 2.12.0.
-The guest runs the upstream Active Record migrations on boot.
-The host selects a [minimal Gemfile](host/Gemfile) with the staged libraries.
-Go serves HTTP in place of Puma. A no-op bootsnap/setup disables native code
-caching. Production uses lazy loading to avoid unused Action Cable websocket
-dependencies. The host disables background connection reaping, loads CRuby's
-error_highlight for Rails error pages, and runs tests serially. This verifies
-the API under these settings. It does not test Puma, WebSockets or the full
-upstream dependency lockfile.
+Both test and production boot use the original Gemfile and Gemfile.lock.
+[Preparation](locked.py) reads CHECKSUMS and verifies all 87 selected
+dependency archives, plus the separately pinned Bundler 4.0.9 archive.
+The guest uses an isolated RubyGems repository. Its [boot code](host/boot.rb)
+sets BUNDLE_FROZEN, checks every selected dependency against the parsed
+lockfile and checks the active Ruby versions of Rails 8.1.3.1, Rack 3.2.7,
+sqlite3 2.9.6 and JSON 2.21.2. It runs the upstream migrations on boot.
+The test runner compares the original SHA-256 digests of both files before
+and after execution. The Rails 8.1.4.1 sample and its gem list are separate.
+
+## WASI compatibility limits
+
+The lock lists Darwin and Linux targets. It has no wasm32-wasi target.
+Bundler selects the locked arm64-darwin variant for package resolution.
+The host extracts only Ruby sources and data, strips extension build
+instructions from the staged gemspecs and excludes native shared libraries.
+The guest remains CRuby 4.1.0 on WASI, while upstream specifies Ruby 3.3.6.
+The precompiled sqlite3 and Nokogiri packages target older Ruby ABIs.
+
+The Ruby package versions are locked. Native implementations still come
+from go-ruby, including the sqlite3 2.12.0 extension and CRuby's JSON
+parser. The adapter translates JSON parser options and uses the existing
+HTML compatibility layer. This does not establish binary compatibility
+with the locked Darwin extensions. The minimal URL shortener requires
+neither XML parsing nor a full Nokogiri DOM.
+
+Go serves HTTP. The host skips Puma and debugger auto-loading, disables
+Bootsnap caching and connection reaping, and uses lazy loading in production
+to avoid unused WebSocket dependencies. Tests run serially.

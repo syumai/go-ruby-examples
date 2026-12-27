@@ -37,7 +37,7 @@ func main() {
 		env = append(env, "DATABASE_URL=sqlite3:/data/shortener.sqlite3?reaping_frequency=0")
 	}
 	ctx := context.Background()
-	h, err := rack.New(ctx, ruby.Config{FS: root.FS(), LoadPaths: []string{"/vendor/rack-3.2.9/lib"}, Env: env, DataDir: *data}, "/host/config.ru")
+	h, err := rack.New(ctx, ruby.Config{FS: root.FS(), LoadPaths: []string{"/locked/gems/rack-3.2.7/lib", "/locked/gems/json-2.21.2/lib"}, Env: env, DataDir: *data}, "/host/config.ru")
 	if err != nil {
 		log.Fatal(err)
 	}

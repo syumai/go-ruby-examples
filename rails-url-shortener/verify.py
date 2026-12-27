@@ -1,5 +1,6 @@
 """Run the complete upstream Minitest suite, then exercise a live loopback server."""
 
+import hashlib
 import http.client
 import json
 import re
@@ -9,6 +10,19 @@ from pathlib import Path
 
 report = Path("results/rails-url-shortener.txt")
 guest = Path(".cache/oss-guest")
+expected = {
+    "Gemfile": "a18749310df25551f4b4a06f447ef85d27086031a528a6da9a1af7e549f67191",
+    "Gemfile.lock": "77debd979ad2adb584b9758893a05ec29a5ce6ae09e5e1747ba0bfca2bd6d940",
+}
+
+
+def verify_upstream():
+    for name, digest in expected.items():
+        if hashlib.sha256((guest / "url" / name).read_bytes()).hexdigest() != digest:
+            raise RuntimeError(f"Upstream {name} changed")
+
+
+verify_upstream()
 tests = sorted(
     "/" + p.relative_to(guest).as_posix()
     for p in (guest / "url/test").rglob("*_test.rb")
@@ -23,6 +37,8 @@ suite = subprocess.run(
 print(suite.stdout)
 print(suite.stderr)
 suite.check_returncode()
+if "Bundler 4.0.9, frozen, /url/Gemfile.lock, 88 specs" not in suite.stdout:
+    raise RuntimeError("Expected the frozen upstream bundle")
 if not tests or not all(path in suite.stdout.splitlines() for path in tests):
     raise RuntimeError("Missing upstream test files")
 if not re.search(
@@ -95,4 +111,7 @@ with tempfile.TemporaryDirectory() as store:
             finally:
                 server.terminate()
                 server.wait(timeout=10)
+verify_upstream()
+lines.extend(["", "Verified upstream SHA-256 before and after execution"])
+lines.extend(f"{name} {digest}" for name, digest in expected.items())
 report.write_text("\n".join(lines) + "\n")

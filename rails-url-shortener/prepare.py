@@ -7,6 +7,8 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
+from locked import stage
+
 repo = "Rodzman/rails-url-shortener"
 revision = "aa178636bf98bbcd1f817c572bfd738d0283e20f"
 digest = "20b0050d3dbe5cf709dee70ba369982c2289963dcc06c5bcac250aa2cd9023a4"
@@ -40,8 +42,12 @@ with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         else:
             raise ValueError(member.name)
 
-for directory in ["vendor", "rails_support", "rails_gems"]:
-    shutil.copytree(Path("app") / directory, guest / directory)
-shutil.copyfile("app/setup.rb", guest / "setup.rb")
+stage(guest)
+shutil.copytree(
+    "/usr/share/zoneinfo",
+    guest / "usr/share/zoneinfo",
+    ignore=shutil.ignore_patterns("localtime", "posix", "right"),
+)
+shutil.copytree("app/rails_support", guest / "rails_support")
 shutil.copytree(Path(__file__).parent / "host", guest / "host")
 print(f"Staged {repo}@{revision}")

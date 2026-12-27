@@ -31,7 +31,7 @@ shortener-build:
 	CGO_ENABLED=0 go build $(FLAGS) -o bin/shortener ./rails-url-shortener
 
 .PHONY: shortener shortener-test
-shortener: prepare shortener-build
+shortener: shortener-build
 	python3 rails-url-shortener/prepare.py
 shortener-test: shortener gruby
 	python3 rails-url-shortener/verify.py
