@@ -12,6 +12,7 @@ separate directory and a standard Rack entry point.
 
 ## External Rails application
 
+Prepare the sibling ruby-wasm SDK with `make -C ../ruby-wasm wasm`.
 Run `make shortener-test` to execute the complete application suite of
 [Rodzman’s Rails URL Shortener](rails-url-shortener/README.md), exercise its
 HTTP API and check click statistics after restarting. These tests are

@@ -27,8 +27,19 @@ tests = sorted(
     "/" + p.relative_to(guest).as_posix()
     for p in (guest / "url/test").rglob("*_test.rb")
 )
+gruby = ".cache/locked-sdk/current/go-ruby/bin/gruby"
+native = subprocess.run(
+    [gruby, "-root", str(guest), "-e", 'load "/host/native.rb"'],
+    stdout=subprocess.PIPE,
+    text=True,
+    timeout=120,
+    check=True,
+)
+print(native.stdout)
+if "Loaded 14 static features from 13 locked gems" not in native.stdout:
+    raise RuntimeError("Incomplete native build")
 suite = subprocess.run(
-    ["../go-ruby/bin/gruby", "-root", str(guest), "-e", 'load "/host/test.rb"'],
+    [gruby, "-root", str(guest), "-e", 'load "/host/test.rb"'],
     capture_output=True,
     text=True,
     timeout=180,
@@ -48,7 +59,12 @@ if not re.search(
 ):
     raise RuntimeError("Unexpected Minitest result")
 
-lines = [suite.stdout.rstrip(), "", "HTTP checks (RAILS_ENV=production)"]
+lines = [
+    native.stdout.rstrip(),
+    suite.stdout.rstrip(),
+    "",
+    "HTTP checks (RAILS_ENV=production)",
+]
 
 
 def request(addr, method, path, status, body=None):

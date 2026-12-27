@@ -2,6 +2,7 @@ ENV["GEM_HOME"] = ENV["GEM_PATH"] = "/locked"
 ENV["BUNDLE_FROZEN"] = "true"
 ENV["BUNDLE_GEMFILE"] = "/url/Gemfile"
 $LOAD_PATH.unshift("/host", "/rails_support", "/locked/gems/bundler-4.0.9/lib")
+ENV["DISABLE_BOOTSNAP"] = "1"
 ENV["MT_CPU"] = "0"
 ENV["MT_NO_PLUGINS"] = "1"
 ENV["PARALLEL_WORKERS"] = "1"
@@ -29,14 +30,6 @@ Bundler.definition.dependencies.each do |dep|
   dep.define_singleton_method(:autorequire) { [] } if %w[puma debug].include?(dep.name)
 end
 require "json"
-# JSON 2 handles array/object factories via on_load. The CRuby 4.1 parser
-# rejects the original factory keys and generator-only keywords.
-module ParserOptionsForWasi
-  def prepare(options)
-    super.except(:strict, :as_json, :object_class, :array_class)
-  end
-end
-JSON::ParserOptions.singleton_class.prepend(ParserOptionsForWasi)
 require "/url/config/application"
 # Keep unused Action Cable websocket dependencies out of this HTTP-only guest.
 Rails.application.config.before_initialize { Rails.application.config.eager_load = false } if Rails.env.production?
@@ -59,7 +52,13 @@ versions = { "rails" => Rails.version, "rack" => Rack.release, "sqlite3" => SQLi
 versions.each do |name, version|
   raise "#{name} mismatch: #{version}" unless Gem.loaded_specs.fetch(name).version.to_s == version
 end
+GRUBY_NATIVE_GEMS.each do |name, version|
+  raise "wrong native version for #{name}" unless Gem.loaded_specs.fetch(name).version.to_s == version
+end
+raise "unexpected SQLite library" unless SQLite3::SQLITE_LOADED_VERSION == "3.53.2"
 if Rails.env.test?
+  puts "Native gems: #{GRUBY_NATIVE_GEMS.inspect}"
+  puts "SQLite #{SQLite3::SQLITE_LOADED_VERSION}"
   puts "Bundler #{Bundler::VERSION}, frozen, #{Bundler.default_lockfile}, #{specs.size} specs"
   puts versions.inspect
 end

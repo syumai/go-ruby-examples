@@ -65,7 +65,7 @@ def stage(guest):
             for m in files:
                 if (
                     not m.isfile()
-                    or not m.name.startswith(("lib/", "data/"))
+                    or not m.name.startswith(("lib/", "data/", "stdlib/", "core/"))
                     or ".." in Path(m.name).parts
                     or m.name.endswith((".so", ".bundle", ".dll"))
                 ):

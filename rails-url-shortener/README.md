@@ -7,16 +7,21 @@ of the source archive before extracting it into .cache/oss-guest/url.
 The upstream source, tests, test helper and license remain unchanged.
 
 Preparation needs a host Ruby with RubyGems to read package metadata and
-a system zoneinfo directory at /usr/share/zoneinfo. From the examples
-repository root with a sibling go-ruby checkout, run
+a system zoneinfo directory at /usr/share/zoneinfo. Use Python 3.12+, a host Ruby
+with YAML for extconf.rb and sibling go-ruby and ruby-wasm checkouts. Prepare
+the SDK once with `make -C ../ruby-wasm wasm`. From the examples root run
 
 ```sh
 make shortener-test
 ```
 
-The first phase runs all four upstream test files with gruby. These include
+The build runs trusted gem build scripts on the host and caches a dedicated
+runtime under .cache/locked-sdk, keyed by the upstream lock digest. Set
+REBUILD_NATIVE=1 after changing the SDK or recipes. The [native check](host/native.rb)
+loads 14 static features and exercises both SQLite and the parser libraries.
+The next phase runs all four upstream test files with gruby. These include
 validation, expiration, redirect tracking, statistics and the creation rate
-limit. The second phase boots the upstream config.ru with RAILS_ENV=production
+limit. The final phase boots the upstream config.ru with RAILS_ENV=production
 on a loopback port. It checks HTTP responses without following the external
 redirect, restarts with the same temporary SQLite directory, and checks that
 the click count survived. See the [recorded run](../results/rails-url-shortener.txt).
@@ -66,12 +71,17 @@ instructions from the staged gemspecs and excludes native shared libraries.
 The guest remains CRuby 4.1.0 on WASI, while upstream specifies Ruby 3.3.6.
 The precompiled sqlite3 and Nokogiri packages target older Ruby ABIs.
 
-The Ruby package versions are locked. Native implementations still come
-from go-ruby, including the sqlite3 2.12.0 extension and CRuby's JSON
-parser. The adapter translates JSON parser options and uses the existing
-HTML compatibility layer. This does not establish binary compatibility
-with the locked Darwin extensions. The minimal URL shortener requires
-neither XML parsing nor a full Nokogiri DOM.
+The [build script](native.sh) compiles the locked source versions of
+sqlite3, json (parser and generator), bigdecimal, date, msgpack, erb, prism,
+websocket-driver, racc, bootsnap, puma, debug and rbs. The sqlite3 2.9.6
+source archive has its own pinned SHA-256 because the upstream checksums
+cover platform packages only. Tests check the embedded SQLite 3.53.2 engine
+with a SQL query. See the recorded run for all 13 versions.
+
+Three native dependencies remain unsupported here. io-console needs terminal
+support, nio4r relies on libev, and Nokogiri requires additional parser
+libraries. This application uses the existing HTML adapter and does not
+exercise a full Nokogiri DOM. Puma is built without SSL.
 
 Go serves HTTP. The host skips Puma and debugger auto-loading, disables
 Bootsnap caching and connection reaping, and uses lazy loading in production
