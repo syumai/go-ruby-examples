@@ -44,14 +44,13 @@ for line in P("jruby.txt").read_text().splitlines():
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError(path)
     dest.write_bytes(data)
-# The older gem tag assumes backtick quoting in NameError. Use the
-# unmodified test from the exact CRuby release for 3.4 exception text.
-data = urllib.request.urlopen(
-    "https://raw.githubusercontent.com/ruby/ruby/v3_4_9/test/test_forwardable.rb"
-).read()
-if (
-    hashlib.sha256(data).hexdigest()
-    != "8ff69ee1defd5d4dd2b5ca9c34ab5599decd6096bbe91c366b304598ccf76650"
-):
-    raise ValueError("CRuby test digest")
-P("app/tests/forwardable/test/test_cruby.rb").write_bytes(data)
+for line in P("cruby.txt").read_text().splitlines():
+    source, path, digest = line.split()
+    dest = P("app/tests") / path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    data = urllib.request.urlopen(
+        f"https://raw.githubusercontent.com/ruby/ruby/v4.1.0/{source}"
+    ).read()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(path)
+    dest.write_bytes(data)

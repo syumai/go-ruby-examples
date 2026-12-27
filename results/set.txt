@@ -3,17 +3,32 @@ Loaded suite -e
 Started
 O
 ===============================================================================
+Omission: compaction is not supported on this platform [test_compare_by_identity_compact(TC_Set)]
+/tests/set/test/test_set.rb:1131:in 'TC_Set#test_compare_by_identity_compact'
+===============================================================================
+O
+===============================================================================
+Omission: Per-process RSS is unavailable in WASI [test_reset_raise_memory_leak(TC_Set)]
+/set_support.rb:35:in 'SetSupport#assert_no_memory_leak'
+===============================================================================
+O
+===============================================================================
+Omission: ObjectSpace.memsize_of requires the objspace extension [test_xor_compacts_result(TC_Set)]
+/set_support.rb:40:in 'SetSupport#setup'
+===============================================================================
+O
+===============================================================================
 Omission: skipping the test for the builtin Set [test_Set(TC_Set_Builtin)]
-/tests/set/test/test_set.rb:867:in 'TC_Set_Builtin#test_Set'
+/tests/set/test/test_set.rb:1385:in 'TC_Set_Builtin#test_Set'
 ===============================================================================
 O
 ===============================================================================
 Omission: skipping the test for the builtin Enumerable#to_set [test_to_set(TC_Set_Builtin)]
-/tests/set/test/test_set.rb:887:in 'TC_Set_Builtin#test_to_set'
+/tests/set/test/test_set.rb:1405:in 'TC_Set_Builtin#test_to_set'
 ===============================================================================
-Finished in 0.035058 seconds.
+Finished in 1.198635 seconds.
 -------------------------------------------------------------------------------
-48 tests, 358 assertions, 0 failures, 0 errors, 0 pendings, 2 omissions, 0 notifications
+78 tests, 10887 assertions, 0 failures, 0 errors, 0 pendings, 5 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-1369.16 tests/s, 10211.65 assertions/s
+65.07 tests/s, 9082.83 assertions/s

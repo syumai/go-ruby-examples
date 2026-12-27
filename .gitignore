@@ -6,3 +6,4 @@ app/rack/
 app/roda/
 app/sinatra/
 __pycache__/
+app/gems.txt

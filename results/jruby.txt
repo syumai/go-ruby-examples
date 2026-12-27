@@ -1,9 +1,9 @@
 Loaded suite jruby: 3 files
 Loaded suite -e
 Started
-Finished in 0.100744 seconds.
+Finished in 0.132551 seconds.
 -------------------------------------------------------------------------------
 46 tests, 144 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-456.60 tests/s, 1429.37 assertions/s
+347.04 tests/s, 1086.37 assertions/s

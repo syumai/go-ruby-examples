@@ -31,3 +31,7 @@ end
 raise 'No files' if paths.empty?
 puts "Loaded suite #{name}: #{paths.length} files"
 paths.sort.each{|f|require f}
+if name == 'set'
+  require_relative 'set_support'
+  TC_Set.prepend(SetSupport)
+end
