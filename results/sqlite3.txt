@@ -1,0 +1,24 @@
+---
+:ruby: ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [wasm32-wasi]
+:gem:
+  :version: 2.12.0
+:sqlite:
+  :compiled: 3.55.0
+  :loaded: 3.55.0
+  :packaged: false
+  :precompiled: false
+  :sqlcipher: false
+  :threadsafe: false
+SQLITE3_TEST_GC_LEVEL: normal
+Loaded suite sqlite3: 10 files
+Run options: --seed 16167
+
+# Running:
+
+.............................................................................................S..S.....................S..S........S.S....................S...................S................................S...S.....
+
+Finished in 18.379660s, 11.7521 runs/s, 25.0821 assertions/s.
+
+216 runs, 461 assertions, 0 failures, 0 errors, 10 skips
+
+You have skipped tests. Run with --verbose for details.

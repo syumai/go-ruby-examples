@@ -8,10 +8,11 @@ separate directory and a standard Rack entry point.
 | Rack 3.2.9 | [rack/config.ru](rack/config.ru) | A callable Rack application |
 | Roda 3.111.0 | [roda/config.ru](roda/config.ru) | Routing, JSON and POST bodies |
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
+| Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | ERB, encrypted sessions and Active Record with SQLite3 |
 
 ## Run
 
-Use Go 1.25 or newer (tested with 1.27.5), Python 3.10+, Make and two sibling
+Use Go 1.26 or newer (tested with 1.27.5), Python 3.10+, Make and two sibling
 checkouts. The first Go build compiles the translated Ruby interpreter and
 can take several minutes. The pre-generated sources are in go-ruby.
 
@@ -23,6 +24,7 @@ make build
 bin/serve roda
 ```
 
+See [Rails setup and limitations](rails/README.md) for `bin/serve rails`.
 Try these from another shell. Use `bin/serve rack` or `bin/serve sinatra`
 for the same GET request on the other frameworks.
 
@@ -41,7 +43,7 @@ extensions. See [go-ruby](https://github.com/syumai/go-ruby) for limits.
 
 ## Library examples
 
-Run `make libraries` to execute all six files with gruby. The pinned packages
+Run `make libraries` to execute all seven files with gruby. The pinned packages
 in [gems.txt](gems.txt) include transitive and test dependencies. Preparation
 checks SHA-256 before unpacking Ruby sources and data.
 
@@ -49,6 +51,7 @@ checks SHA-256 before unpacking Ruby sources and data.
   Zeitwerk, Hashie and Sequel's mock adapter for SQL generation.
 * [Validation](libraries/validation.rb) uses Active Model 8.1.4.1.
 * [Data](libraries/data.rb) covers JSON, CSV, YAML, TOML, XML and compression.
+* [Storage](libraries/storage.rb) stores binary MessagePack data in a SQLite transaction.
 * [Web](libraries/web.rb) covers routing, URI handling, JWT HS256 and Rack::Test.
 * [Templates](libraries/templates.rb) includes ERB, Liquid, Mustache and Markdown.
 * [Tools](libraries/tools.rb) includes CLI output and RSpec expectations.
@@ -56,7 +59,7 @@ checks SHA-256 before unpacking Ruby sources and data.
 ## Verification and measurements
 
 * `make test` checks repeated HTTP requests and response bodies in Go.
-* `make suites` runs [selected upstream files](app/suites.rb) with gruby.
+* `make suites` runs [selected upstream files](app/suites.rb) and [Rails tests](app/rails_suites.rb) with gruby.
   [sources.txt](sources.txt) pins source releases. [cruby.txt](cruby.txt) pins the
   CRuby 4.1.0 tests for Forwardable, Set and StringScanner. Earlier gem tests
   expect different NameError quoting, Set inspection and scanner behavior. [jruby.txt](jruby.txt) pins three MRI tests from JRuby's
@@ -72,16 +75,18 @@ checks SHA-256 before unpacking Ruby sources and data.
 
 ### Results on Apple M2 Pro
 
-The [go-ruby revision used here](https://github.com/syumai/go-ruby/commit/de8d659)
-passed the three HTTP integration cases and six library scripts. The 12
-upstream groups reported 1,772 test invocations, 16,665 assertions, zero
-failures, zero errors and six omissions or skips.
+The [go-ruby build](https://github.com/syumai/go-ruby/commit/995278b) passed four
+HTTP integration cases and seven library scripts. Across 20 upstream groups,
+5,405 invocations reported 26,726 assertions, zero failures, zero errors and
+15 omissions or skips. The seven Rails groups accounted for 3,417 runs,
+9,596 assertions and 0 skips.
 
 | Application | Median of three warm GET benchmarks | Go allocations per request |
 | --- | ---: | ---: |
-| Rack | 180 µs | 59 |
-| Roda | 196 µs | 61 |
-| Sinatra | 343 µs | 89 |
+| Rack | 176 µs | 59 |
+| Roda | 193 µs | 61 |
+| Sinatra | 354 µs | 93 |
+| Rails | 1,452 µs | 801 |
 
 The [raw results](results/http.txt) include Go request construction and
 response validation. Allocations are measured on the Go heap.
@@ -89,8 +94,18 @@ response validation. Allocations are measured on the Go heap.
 ### Known test limitations
 
 Sinatra skips a test for a future change to helper precedence. The Set suite
-omits five cases. Three are upstream conditions for GC compaction and the
-source-tree prelude. The [Set adapter](app/set_support.rb) reports two more
-omissions for per-process RSS and ObjectSpace.memsize_of. It executes the
-embedded Ruby snippets in the Set VM on a fresh receiver and captures their
-output. This preserves the assertions but cannot reproduce subprocess isolation.
+omits four cases. Three are upstream conditions for GC compaction and the
+source-tree prelude. The [Set adapter](app/set_support.rb) reports one more
+omission for per-process RSS. It executes the embedded Ruby snippets in the
+Set VM on a fresh receiver and captures their output. This preserves the
+assertions but cannot reproduce subprocess isolation.
+
+The sqlite3 gem tests cover encoding, backups, collation, prepared statements,
+aggregate functions and result sets. Upstream skips five oversized-string
+tests on 32-bit targets, three GC compaction cases and two fork-dependent
+checks. The thread adapter runs cooperatively. These tests do not establish
+parallel access or cross-process locking semantics.
+
+See [Rails verification](rails/README.md#tests) for the seven Rails component
+selections and their compatibility helpers. The Rails suite uses unchanged
+upstream assertions. It does not cover the entire Rails repository.

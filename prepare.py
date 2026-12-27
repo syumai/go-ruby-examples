@@ -24,12 +24,28 @@ for line in P("sources.txt").read_text().splitlines():
     with tarfile.open(tgz) as t:
         for m in t:
             parts = m.name.split("/")[1:]
-            if (
-                not m.isfile()
-                or not parts
-                or parts[0] not in ["lib", "spec", "test"]
-                or ".." in parts
-            ):
+            if not m.isfile() or not parts or ".." in parts:
+                continue
+            if repo == "rails/rails":
+                if not (
+                    parts[0] == "tools"
+                    and parts[-1] in ["strict_warnings.rb", "test_common.rb"]
+                    or parts[0]
+                    in [
+                        "activerecord",
+                        "activemodel",
+                        "activesupport",
+                        "actionpack",
+                        "actionview",
+                        "railties",
+                        "activejob",
+                    ]
+                    and len(parts) > 2
+                    and parts[1] == "test"
+                    and (parts[0] != "activerecord" or parts[2:4] == ["cases", "arel"])
+                ):
+                    continue
+            elif parts[0] not in ["lib", "spec", "test"]:
                 continue
             path = dest.joinpath(*parts)
             path.parent.mkdir(parents=True, exist_ok=True)

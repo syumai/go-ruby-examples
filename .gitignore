@@ -5,5 +5,6 @@ app/tests/
 app/rack/
 app/roda/
 app/sinatra/
+app/rails/
 __pycache__/
 app/gems.txt

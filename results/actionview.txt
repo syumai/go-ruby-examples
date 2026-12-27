@@ -1,0 +1,11 @@
+Loaded suite actionview: 6 files
+
+Run options: --seed 41
+
+# Running:
+
+...............................................................................................................................................................
+
+Finished in 0.304528s, 522.1199 runs/s, 1986.6827 assertions/s.
+
+159 runs, 605 assertions, 0 failures, 0 errors, 0 skips

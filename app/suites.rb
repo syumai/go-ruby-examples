@@ -4,6 +4,16 @@ ENV['MT_CPU']='0'
 ENV['MT_NO_PLUGINS']='1'
 name=ARGV.shift
 paths=case name
+when 'sqlite3'
+  require 'rubygems'
+  require_relative 'rails_support/cooperative'
+  $LOAD_PATH.unshift('/tests/sqlite3-ruby/test')
+  require 'helper'
+  Minitest::Assertions.diff = nil
+  %w[backup collation encoding integration_aggregate integration_open_close
+     integration_resultset integration_statement result_set statement statement_execute].map do |file|
+    "/tests/sqlite3-ruby/test/test_#{file}.rb"
+  end
 when 'sinatra'
   require 'rubygems'
   %w[indifferent_hash filter request response erb helpers settings].map{|s| "/tests/sinatra/test/#{s}_test.rb"}

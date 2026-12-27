@@ -2,14 +2,17 @@ goos: darwin
 goarch: arm64
 pkg: github.com/syumai/go-ruby-examples
 cpu: Apple M2 Pro
-BenchmarkApps/rack-12         	      20	    179546 ns/op	   10544 B/op	      59 allocs/op
-BenchmarkApps/rack-12         	      20	    181873 ns/op	   10544 B/op	      59 allocs/op
-BenchmarkApps/rack-12         	      20	    179079 ns/op	   10544 B/op	      59 allocs/op
-BenchmarkApps/roda-12         	      20	    193110 ns/op	   10752 B/op	      61 allocs/op
-BenchmarkApps/roda-12         	      20	    196471 ns/op	   10752 B/op	      61 allocs/op
-BenchmarkApps/roda-12         	      20	    221333 ns/op	   10752 B/op	      61 allocs/op
-BenchmarkApps/sinatra-12      	      20	    342971 ns/op	   12024 B/op	      89 allocs/op
-BenchmarkApps/sinatra-12      	      20	    335815 ns/op	   12024 B/op	      89 allocs/op
-BenchmarkApps/sinatra-12      	      20	    365896 ns/op	   12024 B/op	      89 allocs/op
+BenchmarkApps/rack-12         	      20	    175060 ns/op	   10544 B/op	      59 allocs/op
+BenchmarkApps/rack-12         	      20	    175956 ns/op	   10544 B/op	      59 allocs/op
+BenchmarkApps/rack-12         	      20	    204035 ns/op	   10544 B/op	      59 allocs/op
+BenchmarkApps/roda-12         	      20	    193148 ns/op	   10754 B/op	      61 allocs/op
+BenchmarkApps/roda-12         	      20	    218502 ns/op	   10752 B/op	      61 allocs/op
+BenchmarkApps/roda-12         	      20	    192088 ns/op	   10752 B/op	      61 allocs/op
+BenchmarkApps/sinatra-12      	      20	    354219 ns/op	   12128 B/op	      93 allocs/op
+BenchmarkApps/sinatra-12      	      20	    349069 ns/op	   12128 B/op	      93 allocs/op
+BenchmarkApps/sinatra-12      	      20	    362831 ns/op	   12128 B/op	      93 allocs/op
+BenchmarkApps/rails-12        	      20	   1526356 ns/op	   53541 B/op	     801 allocs/op
+BenchmarkApps/rails-12        	      20	   1451644 ns/op	   53588 B/op	     801 allocs/op
+BenchmarkApps/rails-12        	      20	   1450379 ns/op	   53536 B/op	     801 allocs/op
 PASS
-ok  	github.com/syumai/go-ruby-examples	18.620s
+ok  	github.com/syumai/go-ruby-examples	64.770s

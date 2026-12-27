@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"flag"
 	"fmt"
 	"log"
@@ -33,7 +35,18 @@ func open(ctx context.Context, dir string) (*rack.Handler, error) {
 	if len(paths) == 0 {
 		return nil, fmt.Errorf("run make prepare first")
 	}
-	return rack.New(ctx, ruby.Config{FS: root.FS(), LoadPaths: paths, Env: []string{"APP_ENV=production", "RACK_ENV=production"}}, "/"+dir+"/config.ru")
+	env := []string{"APP_ENV=production", "RACK_ENV=production"}
+	if _, err := root.Stat(filepath.Join(dir, "config/application.rb")); err == nil {
+		paths = append([]string{"/rails_support"}, paths...)
+		secret := os.Getenv("SECRET_KEY_BASE")
+		if secret == "" {
+			var b [64]byte
+			rand.Read(b[:])
+			secret = hex.EncodeToString(b[:])
+		}
+		env = append(env, "SECRET_KEY_BASE="+secret, "RAILS_ENV=production", "GEM_PATH=/rails_gems:/usr/local/lib/ruby/gems/4.1.0")
+	}
+	return rack.New(ctx, ruby.Config{FS: root.FS(), LoadPaths: paths, Env: env}, "/"+dir+"/config.ru")
 }
 
 func main() {

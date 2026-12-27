@@ -12,7 +12,18 @@ rows = [
     "|---|---:|---:|---:|---:|---:|",
 ]
 failed = []
+rails = [
+    "activesupport",
+    "activemodel",
+    "actionpack",
+    "activerecord",
+    "actionview",
+    "railties",
+    "activejob",
+]
 for name in [
+    *rails,
+    "sqlite3",
     "rack",
     "roda",
     "sinatra",
@@ -32,7 +43,7 @@ for name in [
             "-root",
             "app",
             "-e",
-            'load "/suites.rb"',
+            'load "/rails_suites.rb"' if name in rails else 'load "/suites.rb"',
             name,
         ],
         check=False,

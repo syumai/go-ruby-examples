@@ -34,9 +34,4 @@ module SetSupport
   def assert_no_memory_leak(*)
     omit 'Per-process RSS is unavailable in WASI'
   end
-
-  def setup
-    super
-    omit 'ObjectSpace.memsize_of requires the objspace extension' if method_name == 'test_xor_compacts_result'
-  end
 end

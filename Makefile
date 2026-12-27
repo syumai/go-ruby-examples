@@ -4,6 +4,7 @@ prepare:
 	python3 fetch.py
 	cp gems.txt app/gems.txt
 	for dir in rack roda sinatra; do mkdir -p app/$$dir; cp $$dir/* app/$$dir/; done
+	cp -R rails app/
 build: prepare
 	CGO_ENABLED=0 go build $(FLAGS) -o bin/serve .
 test: prepare

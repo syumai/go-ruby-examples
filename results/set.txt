@@ -13,11 +13,6 @@ Omission: Per-process RSS is unavailable in WASI [test_reset_raise_memory_leak(T
 ===============================================================================
 O
 ===============================================================================
-Omission: ObjectSpace.memsize_of requires the objspace extension [test_xor_compacts_result(TC_Set)]
-/set_support.rb:40:in 'SetSupport#setup'
-===============================================================================
-O
-===============================================================================
 Omission: skipping the test for the builtin Set [test_Set(TC_Set_Builtin)]
 /tests/set/test/test_set.rb:1385:in 'TC_Set_Builtin#test_Set'
 ===============================================================================
@@ -26,9 +21,9 @@ O
 Omission: skipping the test for the builtin Enumerable#to_set [test_to_set(TC_Set_Builtin)]
 /tests/set/test/test_set.rb:1405:in 'TC_Set_Builtin#test_to_set'
 ===============================================================================
-Finished in 0.146488 seconds.
+Finished in 0.2554 seconds.
 -------------------------------------------------------------------------------
-78 tests, 10887 assertions, 0 failures, 0 errors, 0 pendings, 5 omissions, 0 notifications
+78 tests, 10891 assertions, 0 failures, 0 errors, 0 pendings, 4 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-532.47 tests/s, 74320.08 assertions/s
+305.40 tests/s, 42642.91 assertions/s
