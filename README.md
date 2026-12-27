@@ -70,6 +70,22 @@ checks SHA-256 before unpacking Ruby sources and data.
   See [runtime comparisons](https://github.com/syumai/go-ruby/tree/main/bench)
   for startup and evaluation latency.
 
+### Results on Apple M2 Pro
+
+The [go-ruby revision used here](https://github.com/syumai/go-ruby/commit/de8d659)
+passed the three HTTP integration cases and six library scripts. The 12
+upstream groups reported 1,772 test invocations, 16,665 assertions, zero
+failures, zero errors and six omissions or skips.
+
+| Application | Median of three warm GET benchmarks | Go allocations per request |
+| --- | ---: | ---: |
+| Rack | 180 µs | 59 |
+| Roda | 196 µs | 61 |
+| Sinatra | 343 µs | 89 |
+
+The [raw results](results/http.txt) include Go request construction and
+response validation. Allocations are measured on the Go heap.
+
 ### Known test limitations
 
 Sinatra skips a test for a future change to helper precedence. The Set suite

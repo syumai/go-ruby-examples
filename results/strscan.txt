@@ -1,9 +1,9 @@
 Loaded suite strscan: 1 files
 Loaded suite -e
 Started
-Finished in 0.179972 seconds.
+Finished in 0.024843 seconds.
 -------------------------------------------------------------------------------
 191 tests, 1174 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-1061.28 tests/s, 6523.24 assertions/s
+7688.28 tests/s, 47256.77 assertions/s

@@ -1,9 +1,9 @@
 Loaded suite uri: 7 files
 Loaded suite -e
 Started
-Finished in 0.087805 seconds.
+Finished in 0.014628 seconds.
 -------------------------------------------------------------------------------
 36 tests, 198 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-410.00 tests/s, 2255.00 assertions/s
+2461.03 tests/s, 13535.68 assertions/s

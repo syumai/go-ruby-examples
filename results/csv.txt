@@ -1,9 +1,9 @@
 Loaded suite csv: 24 files
 Loaded suite -e
 Started
-Finished in 0.786466 seconds.
+Finished in 0.10948 seconds.
 -------------------------------------------------------------------------------
 385 tests, 865 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-489.53 tests/s, 1099.86 assertions/s
+3516.62 tests/s, 7900.99 assertions/s
