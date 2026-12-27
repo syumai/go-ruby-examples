@@ -1,0 +1,15 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/go-ruby-examples
+cpu: Apple M2 Pro
+BenchmarkApps/rack-12         	      20	    303146 ns/op	   10544 B/op	      59 allocs/op
+BenchmarkApps/rack-12         	      20	    283367 ns/op	   10544 B/op	      59 allocs/op
+BenchmarkApps/rack-12         	      20	    278040 ns/op	   10544 B/op	      59 allocs/op
+BenchmarkApps/roda-12         	      20	    185119 ns/op	   10752 B/op	      61 allocs/op
+BenchmarkApps/roda-12         	      20	    216454 ns/op	   10752 B/op	      61 allocs/op
+BenchmarkApps/roda-12         	      20	    201969 ns/op	   10752 B/op	      61 allocs/op
+BenchmarkApps/sinatra-12      	      20	    302012 ns/op	   12024 B/op	      89 allocs/op
+BenchmarkApps/sinatra-12      	      20	    342740 ns/op	   12024 B/op	      89 allocs/op
+BenchmarkApps/sinatra-12      	      20	    302248 ns/op	   12024 B/op	      89 allocs/op
+PASS
+ok  	github.com/syumai/go-ruby-examples	19.131s

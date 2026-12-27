@@ -1,0 +1,8 @@
+.cache/
+bin/
+app/vendor/
+app/tests/
+app/rack/
+app/roda/
+app/sinatra/
+__pycache__/

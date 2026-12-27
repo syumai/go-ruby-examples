@@ -1,0 +1,21 @@
+FLAGS := $(shell cd ../go-ruby && sh flags.sh)
+.PHONY: prepare build test suites
+prepare:
+	python3 fetch.py
+	for dir in rack roda sinatra; do mkdir -p app/$$dir; cp $$dir/* app/$$dir/; done
+build: prepare
+	CGO_ENABLED=0 go build $(FLAGS) -o bin/serve .
+test: prepare
+	CGO_ENABLED=0 go test $(FLAGS) -count=1 -v .
+suites: prepare gruby
+	python3 prepare.py
+	python3 suites.py
+
+.PHONY: libraries bench verify gruby
+gruby:
+	$(MAKE) -C ../go-ruby gruby
+libraries: prepare gruby
+	bash libraries.sh
+bench: prepare
+	CGO_ENABLED=0 go test $(FLAGS) -run '^$$' -bench . -benchtime=20x -benchmem -count=3 .
+verify: test libraries suites

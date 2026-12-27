@@ -1,0 +1,19 @@
+Loaded suite set: 1 files
+Loaded suite -e
+Started
+O
+===============================================================================
+Omission: skipping the test for the builtin Set [test_Set(TC_Set_Builtin)]
+/tests/set/test/test_set.rb:867:in 'TC_Set_Builtin#test_Set'
+===============================================================================
+O
+===============================================================================
+Omission: skipping the test for the builtin Enumerable#to_set [test_to_set(TC_Set_Builtin)]
+/tests/set/test/test_set.rb:887:in 'TC_Set_Builtin#test_to_set'
+===============================================================================
+Finished in 0.035058 seconds.
+-------------------------------------------------------------------------------
+48 tests, 358 assertions, 0 failures, 0 errors, 0 pendings, 2 omissions, 0 notifications
+100% passed
+-------------------------------------------------------------------------------
+1369.16 tests/s, 10211.65 assertions/s
