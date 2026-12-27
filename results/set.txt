@@ -21,9 +21,9 @@ O
 Omission: skipping the test for the builtin Enumerable#to_set [test_to_set(TC_Set_Builtin)]
 /tests/set/test/test_set.rb:1405:in 'TC_Set_Builtin#test_to_set'
 ===============================================================================
-Finished in 0.2554 seconds.
+Finished in 0.250711 seconds.
 -------------------------------------------------------------------------------
 78 tests, 10891 assertions, 0 failures, 0 errors, 0 pendings, 4 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-305.40 tests/s, 42642.91 assertions/s
+311.12 tests/s, 43440.46 assertions/s

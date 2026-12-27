@@ -58,7 +58,9 @@ checks SHA-256 before unpacking Ruby sources and data.
 
 ## Verification and measurements
 
-* `make test` checks repeated HTTP requests and response bodies in Go.
+* `make test` checks repeated HTTP requests, CRUD and Rails handler restarts.
+* `make restart` checks persistent SQLite storage and cookies across server
+  processes with [the Rails sample](rails/README.md#keep-data-across-restarts).
 * `make suites` runs [selected upstream files](app/suites.rb) and [Rails tests](app/rails_suites.rb) with gruby.
   [sources.txt](sources.txt) pins source releases. [cruby.txt](cruby.txt) pins the
   CRuby 4.1.0 tests for Forwardable, Set and StringScanner. Earlier gem tests
@@ -75,11 +77,14 @@ checks SHA-256 before unpacking Ruby sources and data.
 
 ### Results on Apple M2 Pro
 
-The [go-ruby build](https://github.com/syumai/go-ruby/commit/995278b) passed four
-HTTP integration cases and seven library scripts. Across 20 upstream groups,
-5,405 invocations reported 26,726 assertions, zero failures, zero errors and
-15 omissions or skips. The seven Rails groups accounted for 3,417 runs,
-9,596 assertions and 0 skips.
+The [go-ruby build](https://github.com/syumai/go-ruby/commit/e4e2b4c) passed four
+HTTP app tests, a Rails restart test and seven library scripts. Across 21 upstream groups,
+5,432 invocations reported 26,783 assertions, zero failures, zero errors and
+15 omissions or skips. The eight Rails groups accounted for 3,444 runs,
+9,653 assertions and 0 skips.
+
+The warm GET measurements below used [the previous build](https://github.com/syumai/go-ruby/commit/995278b)
+with guest storage in memory.
 
 | Application | Median of three warm GET benchmarks | Go allocations per request |
 | --- | ---: | ---: |

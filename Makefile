@@ -21,3 +21,7 @@ libraries: prepare gruby
 bench: prepare
 	CGO_ENABLED=0 go test $(FLAGS) -run '^$$' -bench . -benchtime=20x -benchmem -count=3 .
 verify: test libraries suites
+
+.PHONY: restart
+restart: build
+	python3 restart_test.py

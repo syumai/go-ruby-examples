@@ -1,9 +1,9 @@
 Loaded suite tsort: 1 files
 Loaded suite -e
 Started
-Finished in 0.002303 seconds.
+Finished in 0.002408 seconds.
 -------------------------------------------------------------------------------
 8 tests, 17 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-3473.73 tests/s, 7381.68 assertions/s
+3322.26 tests/s, 7059.80 assertions/s

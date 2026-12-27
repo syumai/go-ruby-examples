@@ -17,6 +17,7 @@ rails = [
     "activemodel",
     "actionpack",
     "activerecord",
+    "activerecord_sqlite",
     "actionview",
     "railties",
     "activejob",

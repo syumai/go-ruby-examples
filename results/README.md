@@ -6,6 +6,7 @@
 | [activemodel](activemodel.txt) | 937 | 3033 | 0 | 0 | 0 |
 | [actionpack](actionpack.txt) | 547 | 1325 | 0 | 0 | 0 |
 | [activerecord](activerecord.txt) | 772 | 1296 | 0 | 0 | 0 |
+| [activerecord_sqlite](activerecord_sqlite.txt) | 27 | 57 | 0 | 0 | 0 |
 | [actionview](actionview.txt) | 159 | 605 | 0 | 0 | 0 |
 | [railties](railties.txt) | 65 | 384 | 0 | 0 | 0 |
 | [activejob](activejob.txt) | 61 | 92 | 0 | 0 | 0 |

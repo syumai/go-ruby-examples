@@ -11,7 +11,8 @@ ENV["PARALLEL_WORKERS"] = "1"
 require "minitest"
 Minitest::Assertions.diff = nil # No external diff executable on WASI.
 component = ARGV.shift
-tests = "/tests/rails/#{component}/test"
+source = component == "activerecord_sqlite" ? "activerecord" : component
+tests = "/tests/rails/#{source}/test"
 $LOAD_PATH.unshift(tests)
 require "cooperative" unless component == "activesupport"
 files = case component
@@ -32,6 +33,10 @@ when "activejob"
   %w[callbacks job_serialization queue_naming queue_priority rescue serializers timezones translation].map { |n| "#{tests}/cases/#{n}_test.rb" }
 when "actionview"
   %w[capture_helper number_helper output_safety_helper erb_util partial_iteration text_helper].map { |n| "#{tests}/template/#{n}_test.rb" }
+when "activerecord_sqlite"
+  $LOAD_PATH.unshift("/rails_support/sqlite")
+  require "calendar"
+  %w[quoting collation transaction].map { |n| "#{tests}/cases/adapters/sqlite3/#{n}_test.rb" }
 when "activerecord"
   require "active_support/core_ext/big_decimal/conversions"
   Dir["#{tests}/cases/arel/**/*_test.rb"]

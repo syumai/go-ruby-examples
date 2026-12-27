@@ -1,11 +1,11 @@
 Loaded suite activejob: 8 files
 Using inline
-Run options: --seed 26334
+Run options: --seed 25115
 
 # Running:
 
 .............................................................
 
-Finished in 0.463789s, 131.5254 runs/s, 198.3661 assertions/s.
+Finished in 0.477094s, 127.8575 runs/s, 192.8342 assertions/s.
 
 61 runs, 92 assertions, 0 failures, 0 errors, 0 skips

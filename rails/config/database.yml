@@ -1,6 +1,6 @@
 production:
   adapter: sqlite3
-  database: db/production.sqlite3
+  database: <%= ENV.fetch("RAILS_DATABASE", "db/production.sqlite3") %>
   pragmas:
     journal_mode: delete
   reaping_frequency: 0

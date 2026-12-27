@@ -17,6 +17,10 @@ import (
 )
 
 func open(ctx context.Context, dir string) (*rack.Handler, error) {
+	return openWithData(ctx, dir, "")
+}
+
+func openWithData(ctx context.Context, dir, dataDir string) (*rack.Handler, error) {
 	root, err := os.OpenRoot("app")
 	if err != nil {
 		return nil, err
@@ -38,6 +42,9 @@ func open(ctx context.Context, dir string) (*rack.Handler, error) {
 	env := []string{"APP_ENV=production", "RACK_ENV=production"}
 	if _, err := root.Stat(filepath.Join(dir, "config/application.rb")); err == nil {
 		paths = append([]string{"/rails_support"}, paths...)
+		if dataDir != "" {
+			env = append(env, "RAILS_DATABASE=/data/production.sqlite3")
+		}
 		secret := os.Getenv("SECRET_KEY_BASE")
 		if secret == "" {
 			var b [64]byte
@@ -46,14 +53,15 @@ func open(ctx context.Context, dir string) (*rack.Handler, error) {
 		}
 		env = append(env, "SECRET_KEY_BASE="+secret, "RAILS_ENV=production", "GEM_PATH=/rails_gems:/usr/local/lib/ruby/gems/4.1.0")
 	}
-	return rack.New(ctx, ruby.Config{FS: root.FS(), LoadPaths: paths, Env: env}, "/"+dir+"/config.ru")
+	return rack.New(ctx, ruby.Config{DataDir: dataDir, FS: root.FS(), LoadPaths: paths, Env: env}, "/"+dir+"/config.ru")
 }
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:9292", "HTTP listen address")
+	dataDir := flag.String("data-dir", "", "mount an existing writable directory at /data for persistent storage")
 	flag.Parse()
 	dir := flag.Arg(0)
-	h, err := open(context.Background(), dir)
+	h, err := openWithData(context.Background(), dir, *dataDir)
 	if err != nil {
 		log.Fatal(err)
 	}

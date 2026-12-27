@@ -1,9 +1,9 @@
 Loaded suite base64: 1 files
 Loaded suite -e
 Started
-Finished in 0.002868 seconds.
+Finished in 0.002853 seconds.
 -------------------------------------------------------------------------------
 9 tests, 73 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-3138.08 tests/s, 25453.28 assertions/s
+3154.57 tests/s, 25587.10 assertions/s

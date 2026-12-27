@@ -46,6 +46,12 @@ func TestApps(t *testing.T) {
 					{"POST", "/products", `{"product":{"name":"Tea"}}`, 201, `"name":"Tea"`},
 					{"GET", "/products/1", "", 200, `"name":"Tea"`},
 					{"POST", "/products", `{"product":{"name":""}}`, 422, "blank"},
+					{"PATCH", "/products/1", `{"product":{"name":"Coffee"}}`, 200, `"name":"Coffee"`},
+					{"PATCH", "/products/1", `{"product":{"name":""}}`, 422, "blank"},
+					{"GET", "/products", "", 200, `"name":"Coffee"`},
+					{"DELETE", "/products/1", "", 204, ""},
+					{"GET", "/products/1", "", 404, "Product not found"},
+					{"GET", "/products", "", 200, "[]"},
 				} {
 					w := httptest.NewRecorder()
 					req := httptest.NewRequest(tc.method, "http://localhost"+tc.path, strings.NewReader(tc.body))
@@ -87,5 +93,42 @@ func BenchmarkApps(b *testing.B) {
 				request()
 			}
 		})
+	}
+}
+
+func TestRailsRestart(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("SECRET_KEY_BASE", strings.Repeat("ab", 64))
+	var cookie string
+	for i := 0; i < 2; i++ {
+		h, err := openWithData(t.Context(), "rails", dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		func() {
+			defer h.Close(t.Context())
+			request := func(method, path, body string, status int, want string) string {
+				t.Helper()
+				req := httptest.NewRequest(method, "http://localhost"+path, strings.NewReader(body))
+				req.Header.Set("Content-Type", "application/json")
+				if cookie != "" {
+					req.Header.Set("Cookie", cookie)
+				}
+				w := httptest.NewRecorder()
+				h.ServeHTTP(w, req)
+				if w.Code != status || !strings.Contains(w.Body.String(), want) {
+					t.Fatalf("%s %s: %d %.400s", method, path, w.Code, w.Body.String())
+				}
+				c, _, _ := strings.Cut(w.Header().Get("Set-Cookie"), ";")
+				return c
+			}
+			if i == 0 {
+				request("POST", "/products", `{"product":{"name":"Coffee"}}`, 201, `"name":"Coffee"`)
+				cookie = request("GET", "/visits", "", 200, `"visits":1`)
+			} else {
+				request("GET", "/products/1", "", 200, `"name":"Coffee"`)
+				request("GET", "/visits", "", 200, `"visits":2`)
+			}
+		}()
 	}
 }

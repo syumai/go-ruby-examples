@@ -42,7 +42,16 @@ for line in P("sources.txt").read_text().splitlines():
                     ]
                     and len(parts) > 2
                     and parts[1] == "test"
-                    and (parts[0] != "activerecord" or parts[2:4] == ["cases", "arel"])
+                    and (
+                        parts[0] != "activerecord"
+                        or parts[2:4] == ["cases", "arel"]
+                        or parts[2:5] == ["cases", "adapters", "sqlite3"]
+                        or parts[2:]
+                        in [
+                            ["support", "schema_dumping_helper.rb"],
+                            ["support", "adapter_helper.rb"],
+                        ]
+                    )
                 ):
                     continue
             elif parts[0] not in ["lib", "spec", "test"]:

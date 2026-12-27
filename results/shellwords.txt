@@ -1,9 +1,9 @@
 Loaded suite shellwords: 1 files
 Loaded suite -e
 Started
-Finished in 0.004517 seconds.
+Finished in 0.004496 seconds.
 -------------------------------------------------------------------------------
 11 tests, 35 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-2435.24 tests/s, 7748.51 assertions/s
+2446.62 tests/s, 7784.70 assertions/s
