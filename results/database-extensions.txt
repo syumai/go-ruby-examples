@@ -1,0 +1,37 @@
+make database-test
+=== RUN   TestSinatraDatabases
+    app_test.go:38: pg PostgreSQL 17.12 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+    app_test.go:38: mysql2 8.4.13
+    app_test.go:67: GRUBY_NATIVE_BCRYPT=
+    app_test.go:90: POST /notes 201 {"id":42,"authenticated":true}
+    app_test.go:93: GET /notes/42 200 {"postgres":"Ruby's 日本語 café & <tea>","mysql":"Ruby's 日本語 café & <tea>"}
+    app_test.go:97: GET /notes/43 404
+--- PASS: TestSinatraDatabases (2.74s)
+PASS
+ok  	github.com/syumai/go-ruby-examples/sinatra/databases	3.900s
+make database-native-test
+=== RUN   TestSinatraDatabases
+    app_test.go:38: pg PostgreSQL 17.12 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+    app_test.go:38: mysql2 8.4.13
+    app_test.go:67: GRUBY_NATIVE_BCRYPT=1
+    app_test.go:90: POST /notes 201 {"id":42,"authenticated":true}
+    app_test.go:93: GET /notes/42 200 {"postgres":"Ruby's 日本語 café & <tea>","mysql":"Ruby's 日本語 café & <tea>"}
+    app_test.go:97: GET /notes/43 404
+--- PASS: TestSinatraDatabases (2.87s)
+PASS
+ok  	github.com/syumai/go-ruby-examples/sinatra/databases	3.932s
+
+make bcrypt-spec (Rails bcrypt revision cf9e1d6af02245533bd67d6f19e36ae72e3f8d38)
+.......................................
+
+Finished in 5.83 seconds (files took 0.1423 seconds to load)
+39 examples, 0 failures
+
+make nio-spec (nio4r 2.7.5, supported Selector and ByteBuffer examples)
+Run options: exclude {full_description: .NIO::ByteBuffer I\.O|wakes up if signaled to from another thread|selects closed IO objects.}
+.......Supported backends: [:ruby]
+....Current backend: ruby
+.................................................
+
+Finished in 4.11 seconds (files took 1.38 seconds to load)
+60 examples, 0 failures

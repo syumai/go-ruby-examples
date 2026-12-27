@@ -27,3 +27,15 @@ the lock and extension manifest. Rebuild after changing SDK or compiler code.
 The tests run in Node WASI and cover supported native extensions only. They
 do not boot these applications or run their full test suites. For an
 end-to-end Rails app running under Go, see [URL Shortener](../rails-url-shortener/README.md).
+
+## Upstream gem suites
+
+Run `make bcrypt-spec` after building the rails/rails profile. It runs the
+three upstream RSpec files against the exact bcrypt Git revision selected by
+Rails. The calibration example measures elapsed time. Run it separately from
+parallel SDK builds.
+
+Run `make nio-spec` for the nio4r 2.7.5 ByteBuffer and Selector examples
+supported by the Go guest. The [filter](nio-spec.rb) excludes TCP buffer
+I/O and the two cases requiring another thread. This harness disables
+RSpec status-file locking because the guest does not provide flock.

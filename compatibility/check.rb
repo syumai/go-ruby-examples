@@ -1,5 +1,6 @@
 $LOAD_PATH.unshift("/logger", "/stdlib", "/stdlib/wasm32-wasi")
 require "rbconfig"
+$LOAD_PATH << "/compat"
 gems = GRUBY_NATIVE_GEMS
 gems.each_key { |name| $LOAD_PATH.unshift("/native/#{name}/lib") }
 require "json"
@@ -51,6 +52,11 @@ end
 require "debug/frame_info" if gems.key?("debug")
 require "puma/puma_http11" if gems.key?("puma")
 require "rbs" if gems.key?("rbs")
+if gems.key?("bcrypt")
+  require "bcrypt"
+  hash = BCrypt::Password.create("ruby", cost: 4)
+  raise unless hash == "ruby" && !(hash == "other")
+end
 expected.each do |name, version, feature|
   raise "wrong build for #{name}" unless gems.fetch(name) == version
   raise "missing #{feature}" unless $LOADED_FEATURES.include?("#{feature}.so")

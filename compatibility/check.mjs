@@ -5,14 +5,18 @@ import { execFileSync } from "node:child_process";
 import { WASI } from "node:wasi";
 import { createSession } from "../../ruby-wasm/ruby.mjs";
 
+const specs = process.argv[3] === "--bcrypt-spec";
 const root = resolve(process.argv[2]);
 const temp = mkdtempSync(join(tmpdir(), "gruby-"));
 try {
   execFileSync("unzip", ["-q", join(root, "ruby-stdlib.zip"), "-d", temp]);
   const wasi = new WASI({
     version: "preview1",
+    env: { HOME: "/stdlib" },
     preopens: {
+      ...(specs ? { "/rspec": resolve(".cache/compat/rspec") } : {}),
       "/logger": resolve(".cache/compat/logger/lib"),
+      "/compat": resolve("../go-ruby/internal/compat"),
       "/stdlib": temp,
       "/native": join(root, ".wasmify/gems"),
     },
@@ -21,7 +25,7 @@ try {
   const instance = new WebAssembly.Instance(module, wasi.getImportObject());
   wasi.initialize(instance);
   const session = createSession(instance);
-  const test = readFileSync(new URL("./check.rb", import.meta.url), "utf8");
+  const test = readFileSync(new URL(specs ? "./bcrypt-spec.rb" : "./check.rb", import.meta.url), "utf8");
   const rows = readFileSync(join(root, "extensions.lock"), "utf8")
     .trim()
     .split("\n")

@@ -128,3 +128,9 @@ upstream assertions. It does not cover the entire Rails repository.
 Use `make native-plan` to check source selection for 12 pinned upstream lockfiles.
 Use `make native-compat` to cross-compile and test their supported extensions.
 See the [test scope](compatibility/README.md) and [recorded results](results/native-compatibility.txt).
+
+## Sinatra with two SQL databases
+
+Run `make database-test` for the [HTTP integration test](sinatra/databases/README.md)
+with disposable PostgreSQL and MySQL containers. Use `make database-native-test`
+to run it with native bcrypt. See the [test results](results/database-extensions.txt).

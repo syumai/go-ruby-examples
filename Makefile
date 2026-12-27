@@ -3,7 +3,7 @@ FLAGS := $(shell cd ../go-ruby && sh flags.sh)
 prepare:
 	python3 fetch.py
 	cp gems.txt app/gems.txt
-	for dir in rack roda sinatra; do mkdir -p app/$$dir; cp $$dir/* app/$$dir/; done
+	for dir in rack roda sinatra; do mkdir -p app/$$dir; cp $$dir/*.ru app/$$dir/; if test -f $$dir/app.rb; then cp $$dir/app.rb app/$$dir/; fi; done
 	cp -R rails app/
 build: prepare
 	CGO_ENABLED=0 go build $(FLAGS) -o bin/serve .
@@ -39,3 +39,17 @@ native-plan: gruby
 	python3 compatibility/run.py --plan
 native-compat: gruby
 	python3 compatibility/run.py
+
+.PHONY: database-test
+database-test: prepare
+	bash sinatra/databases/test.sh go test $(FLAGS) -count=1 -v ./sinatra/databases
+
+.PHONY: database-native-test
+database-native-test: gruby prepare
+	bash sinatra/databases/native.sh
+
+.PHONY: bcrypt-spec nio-spec
+bcrypt-spec:
+	bash compatibility/bcrypt-spec.sh
+nio-spec: gruby
+	bash compatibility/nio-spec.sh
