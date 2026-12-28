@@ -17,15 +17,18 @@ separate directory and a standard Rack entry point.
 ## Build one example
 
 Copy any example directory and work inside it. Install Go 1.26+, GNU Make
-and [gruby](https://github.com/syumai/go-ruby#build-a-standalone-binary).
+and [gruby](https://github.com/syumai/go-ruby#the-gruby-command).
 The URL shortener uses the [lockfile-specific build](rails-url-shortener/).
 No system Ruby is needed.
 
 ```sh
+go install github.com/syumai/go-ruby/cmd/gruby@latest
 make build
 ```
 
-This runs `gruby gem install` with checked hashes, then `gruby rack build`.
+Rack, Roda and Sinatra use `gruby rack build` directly. gruby stages the
+entry point and installs the checked gems automatically. The Rails examples
+stage additional files and pass an explicit root.
 The first build can download gems and Go dependencies. Set
 `GRUBY_OFFLINE=1 GOPROXY=off` to require cached inputs.
 

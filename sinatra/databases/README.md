@@ -2,18 +2,17 @@
 
 ## Build
 
-Use Go 1.26+, GNU Make and [gruby](https://github.com/syumai/go-ruby#build-a-standalone-binary)
-with `gem install` and `rack build` support. Run here.
+Install [gruby](https://github.com/syumai/go-ruby#the-gruby-command) with Go 1.26+ and build from this directory.
 
 ```sh
-make build
+go install github.com/syumai/go-ruby/cmd/gruby@latest
+gruby rack build -o server -env APP_ENV=production -env RACK_ENV=production -env GRUBY_LOCAL=1 config.ru
 ```
 
 gruby downloads the versions in [gems.txt](gems.txt), checks their SHA-256
 digests and compiles the application, dependencies and CRuby into `./server`.
-Rebuild after source changes. Once the Go and gem caches are populated,
-`GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Keep data outside
-the temporary `.local/` directory. Run `make clean` to remove build outputs.
+GNU Make users can also run `make build`. Rebuild after source changes. Once the Go and gem caches are populated,
+`GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Run `make clean` to remove build outputs.
 
 ## Run
 
