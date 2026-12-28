@@ -1,22 +1,38 @@
 # Rack on go-ruby
 
-Copy this directory anywhere. Use Go 1.26+ with GNU Make, tar and gzip.
-The first build compiles the bundled CRuby interpreter and may take several
-minutes. Go module fetching and toolchain downloads are disabled. No Ruby,
-sibling checkout, running service or internet access is required.
+Use an installed [gruby](https://github.com/syumai/go-ruby#gruby) with
+`gruby serve` support, GNU Make, tar and gzip. Copy this directory anywhere.
+All commands below run here, offline. No Go toolchain or system Ruby is required.
+
+## Build
 
 ```sh
-make test
+make build
+```
+
+This prepares a fresh `.local/` tree from the application and the bundled
+Ruby dependencies in `guest.tar.gz`. Repeat after editing the source.
+Keep persistent data outside `.local/`. Use `make clean` to remove it.
+
+## Run
+
+```sh
 make run
 ```
 
-The server listens on `127.0.0.1:9292`. Set `ADDR=127.0.0.1:9293` on the
-make command to change the port. Stop it with Ctrl-C. Run `make clean` to
-remove the generated `.local/` tree. Keep the included licenses and the
-notices inside both source archives with any copies.
+The launcher starts `gruby serve` at http://127.0.0.1:9292. Use
+`make run ADDR=127.0.0.1:9293` for another port. Stop with Ctrl-C.
 
 In another shell try
 
 ```sh
 curl 'http://127.0.0.1:9292/?name=Ruby'
+```
+
+## Test
+
+After building, run the HTTP tests with Python 3.10+ (standard library).
+
+```sh
+make test
 ```

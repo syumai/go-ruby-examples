@@ -1,15 +1,10 @@
 """Maintainer tool. Run make prepare shortener before refreshing offline sources."""
 
 import gzip
-import re
-import shutil
-import subprocess
 import tarfile
 from pathlib import Path
 
 cache = Path(".cache")
-web = ["rack", "roda", "sinatra", "rails", "sinatra/databases"]
-standard = web + ["libraries"]
 short = "rails-url-shortener"
 
 
@@ -36,48 +31,6 @@ def pack(output, entries):
                 else:
                     with path.open("rb") as f:
                         archive.addfile(info, f)
-
-
-def runtime(dirs, locked=False):
-    base = cache / ("shortvendor" if locked else "solo")
-    sdk = cache / "locked-sdk/current/go-ruby" if locked else Path("../go-ruby")
-    vendor = base / "vendor"
-    subprocess.run(
-        [
-            "go",
-            "mod",
-            "vendor",
-            *(["-modfile=.cache/shortener.mod"] if locked else []),
-            "-o",
-            vendor,
-        ],
-        check=True,
-    )
-    (base / "go.mod").write_text(
-        Path("go.mod").read_text().split("replace ")[0].rstrip() + "\n"
-    )
-    modules = vendor / "modules.txt"
-    modules.write_text(
-        re.sub(
-            r"^# github.com/syumai/go-ruby => .*\n| => .*",
-            "",
-            modules.read_text(),
-            flags=re.MULTILINE,
-        )
-    )
-    entries = [
-        (vendor, "vendor"),
-        (base / "go.mod", "go.mod"),
-        (Path("licenses/go"), "licenses/go"),
-    ]
-    entries += [
-        (sdk / "cmd/gruby" / name, "cmd/gruby/" + name)
-        for name in ["ext.go", "licenses.go", "main.go"]
-    ]
-    dest = Path(dirs[0], "runtime.tar.gz")
-    pack(dest, entries)
-    for d in dirs[1:]:
-        shutil.copyfile(dest, Path(d, dest.name))
 
 
 def gems():
@@ -164,43 +117,6 @@ def shortener():
     pack(Path(short, "guest.tar.gz"), entries)
 
 
-def runners():
-    # Preserve each example's special targets following the common rules.
-    common = Path("tools/standalone.mk").read_text()
-    web_rules = Path("tools/web.mk").read_text()
-    for name in [*standard, short]:
-        directory = Path(name)
-        makefile = directory / "Makefile"
-        text = makefile.read_text()
-        start = text.index("# Offline commands")
-        end = text.index("fi\n", text.index("\nclean:")) + 3
-        text = text[:start] + common + text[end:]
-        if name in web:
-            start = text.index("stage: .local/ready")
-            end = (
-                text.index("\n.PHONY: integration")
-                if name == "sinatra/databases"
-                else len(text)
-            )
-            text = text[:start] + web_rules + text[end:]
-            runner = (
-                Path("main.go")
-                .read_text()
-                .replace("flag.Arg(0)", 'os.Getenv("EXAMPLE")')
-            )
-            runner = runner.replace("run make prepare first", "missing vendor files")
-            if name == "sinatra/databases":
-                runner = runner.replace(
-                    "env := []string{", 'env := []string{"GRUBY_LOCAL=1", '
-                )
-            (directory / "runner.go.in").write_text(runner)
-        makefile.write_text(text)
-        shutil.copyfile("LICENSE", directory / "LICENSE")
-
-
 if __name__ == "__main__":
-    runners()
-    runtime(standard)
-    runtime([short], locked=True)
     gems()
     shortener()

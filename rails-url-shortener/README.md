@@ -4,20 +4,59 @@
 is an MIT-licensed API for creating short links, recording redirects and
 aggregating traffic.
 
-Copy this directory anywhere. Use Go 1.26+ with GNU Make, tar and gzip. Tests also use Python 3.10+ (standard library).
-The first build compiles the bundled CRuby interpreter and may take several
-minutes. Go module fetching and toolchain downloads are disabled. No Ruby,
-sibling checkout, running service or internet access is required.
+Use GNU Make, tar, gzip and a **lockfile-specific gruby** installed as
+`gruby-shortener`. This app needs 14 static features, including sqlite3 2.9.6
+and JSON 2.21.2. The standard interpreter has different versions.
+Set `GRUBY` to the absolute path of your matching executable if named differently.
+
+To prepare this interpreter once, follow the [application-specific gruby build](https://github.com/syumai/go-ruby#build-an-application-specific-gruby).
+The exact lockfile is inside this example. Extract it from this directory with
 
 ```sh
-make test
+tar -xOzf guest.tar.gz .cache/oss-guest/url/Gemfile.lock > /tmp/shortener.lock
+```
+
+Use that file as the `-lock` argument. For the linked instructions' output
+directory, install the result with
+
+```sh
+mkdir -p "$HOME/.local/bin"
+install -m 755 /tmp/ruby-app/current/go-ruby/bin/gruby "$HOME/.local/bin/gruby-shortener"
+```
+
+Once installed on PATH, the following steps work offline in this directory.
+
+## Build
+
+```sh
+make build
+```
+
+This prepares a fresh `.local/` tree from the application and the bundled
+Ruby dependencies in `guest.tar.gz`. Repeat after editing the source.
+Keep persistent data outside `.local/`. Use `make clean` to remove it.
+
+## Run
+
+```sh
 make run
 ```
 
-The server listens on `127.0.0.1:9292`. Set `ADDR=127.0.0.1:9293` on the
-make command to change the port. Stop it with Ctrl-C. Run `make clean` to
-remove the generated `.local/` tree. Keep the included licenses and the
-notices inside both source archives with any copies.
+The launcher starts `gruby serve` at http://127.0.0.1:9292. Use
+`make run ADDR=127.0.0.1:9293` for another port. Stop with Ctrl-C.
+
+For persistent storage use `mkdir -p data && make run DATA_DIR="$PWD/data"`.
+
+## Test
+
+After building, run the HTTP tests with Python 3.10+ (standard library).
+
+```sh
+make test
+```
+
+The test loads the native features, runs the four upstream test files
+and checks the production HTTP API across a restart.
 
 The guest archive contains the upstream source and tests, with encrypted
 credentials omitted. The original Gemfile and Gemfile.lock are verified
@@ -25,10 +64,6 @@ before and after the run. The offline profile excludes development and
 test groups from Bundler activation (70 specs), omits Brakeman and
 bundler-audit, and keeps the Ruby sources needed to test native features.
 Only UTC timezone data is included.
-
-`make test` loads the 14 static features, runs all four upstream test files
-and checks the production HTTP API across a restart. For persistent storage
-use `mkdir -p data && make run DATA_DIR="$PWD/data"`.
 
 ## Try the API
 

@@ -1,19 +1,27 @@
 # Rails 8.1.4.1 on CRuby 4.1.0
 
-Copy this directory anywhere. Use Go 1.26+ with GNU Make, tar and gzip.
-The first build compiles the bundled CRuby interpreter and may take several
-minutes. Go module fetching and toolchain downloads are disabled. No Ruby,
-sibling checkout, running service or internet access is required.
+Use an installed [gruby](https://github.com/syumai/go-ruby#gruby) with
+`gruby serve` support, GNU Make, tar and gzip. Copy this directory anywhere.
+All commands below run here, offline. No Go toolchain or system Ruby is required.
+
+## Build
 
 ```sh
-make test
+make build
+```
+
+This prepares a fresh `.local/` tree from the application and the bundled
+Ruby dependencies in `guest.tar.gz`. Repeat after editing the source.
+Keep persistent data outside `.local/`. Use `make clean` to remove it.
+
+## Run
+
+```sh
 make run
 ```
 
-The server listens on `127.0.0.1:9292`. Set `ADDR=127.0.0.1:9293` on the
-make command to change the port. Stop it with Ctrl-C. Run `make clean` to
-remove the generated `.local/` tree. Keep the included licenses and the
-notices inside both source archives with any copies.
+The launcher starts `gruby serve` at http://127.0.0.1:9292. Use
+`make run ADDR=127.0.0.1:9293` for another port. Stop with Ctrl-C.
 
 From another shell, try an ERB view, two visits in one cookie session and
 a write followed by a read through Active Record.
@@ -28,9 +36,9 @@ curl -H 'Content-Type: application/json' -d '{"product":{"name":"Coffee"}}' "$ur
 curl "$url/products/1"
 ```
 
-The Go host loads config.ru through Rack and detects config/application.rb.
+The launcher runs config.ru through Rack.
 The application boots through bundler/setup, rails/all and Bundler.require.
-The host sets RAILS_ENV to production and generates a random SECRET_KEY_BASE
+The launcher sets RAILS_ENV to production. The app generates a random SECRET_KEY_BASE
 unless one is supplied. Use a stable secret if sessions must survive restarts.
 SQLite is linked into Ruby. The schema initializer creates the products table
 in the guest filesystem. By default each handler starts from a fresh snapshot
@@ -59,10 +67,18 @@ curl -X PATCH -H 'Content-Type: application/json' -d '{"product":{"name":"Tea"}}
 curl -X DELETE "$url/products/1"
 ```
 
+## Test
+
+After building, run the HTTP tests with Python 3.10+ (standard library).
+
+```sh
+make test
+```
+
 ## Scope
 
 `make test` covers JSON, ERB, sessions, product CRUD and persistence across
-two handler instances. The vendor tree contains a fixed set of gems and
+two gruby processes. The vendor tree contains a fixed set of gems and
 minimal Bundler and Rails specifications. The HTML adapters implement a
 subset of Nokogiri and Rails sanitization. Use trusted local inputs. Native
 threads, arbitrary dynamic extensions and sockets are unavailable.

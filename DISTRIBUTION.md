@@ -7,10 +7,9 @@ applicable dependency notices in your release materials.
 
 ## Offline example archives
 
-Each runtime.tar.gz contains vendored Go source, including the generated
-go-ruby interpreter (44ca778071b8), its embedded notices under
-vendor/github.com/syumai/go-ruby/licenses and the driver's sources and
-notices. The shortener has a separate interpreter for its frozen lockfile.
+Examples use an installed gruby executable. If you redistribute it, include
+its notices and those of the linked drivers. Use `gruby licenses` with the
+actual executable. The shortener needs its own application-specific build.
 guest.tar.gz includes Ruby files, data and third-party notices. Keep
 LICENSE.minitest where present. The libraries archive also contains
 the original colorize 1.1.0 gem in sources/ and its GPL in the vendor tree.

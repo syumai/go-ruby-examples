@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+root=${GUEST_ROOT:-.local/.cache/oss-guest}
+test -f "$root/host/config.ru" || { echo 'Run make build first' >&2; exit 1; }
+if test -n "${DATA_DIR:-}"; then
+  set -- -data-dir "$DATA_DIR" -env 'DATABASE_URL=sqlite3:/data/shortener.sqlite3?reaping_frequency=0'
+fi
+exec "${GRUBY:-gruby-shortener}" serve -root "$root" \
+  -addr "${ADDR:-127.0.0.1:9292}" -env RAILS_ENV=production -env RACK_ENV=production \
+  -env SECRET_KEY_BASE -I /locked/gems/rack-3.2.7/lib -I /locked/gems/json-2.21.2/lib \
+  "$@" /host/config.ru

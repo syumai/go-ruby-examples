@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+test -f .local/ready || { echo 'Run make build first' >&2; exit 1; }
+set -- -env RAILS_ENV=production -env SECRET_KEY_BASE -I /rails_support \
+  -env GEM_PATH=/rails_gems:/usr/local/lib/ruby/gems/4.1.0 -I '/vendor/concurrent-ruby-*/lib/concurrent-ruby'
+if test -n "${DATA_DIR:-}"; then
+  set -- "$@" -data-dir "$DATA_DIR" -env RAILS_DATABASE=/data/production.sqlite3
+fi
+exec "${GRUBY:-gruby}" serve -root .local/app -addr "${ADDR:-127.0.0.1:9292}" \
+  -env APP_ENV=production -env RACK_ENV=production "$@" -I '/vendor/*/lib' /rails/config.ru

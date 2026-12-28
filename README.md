@@ -16,13 +16,25 @@ separate directory and a standard Rack entry point.
 
 ## Run one example offline
 
-Copy any directory below, including its archives, and run these commands
-inside it. No other checkout, Ruby installation, gem download or external
-service is needed. Install Go 1.26+, GNU Make, tar and gzip beforehand.
-The URL shortener test also uses Python 3.10+.
+Use an installed [gruby](https://github.com/syumai/go-ruby#gruby) with
+`gruby serve` support, GNU Make, tar and gzip. Copy any example directory and run the commands inside it.
+These steps work offline. No Go toolchain or system Ruby is required.
+
+The [URL shortener](rails-url-shortener/) requires a separately installed
+gruby built for its upstream Gemfile.lock.
+
+### Build
 
 ```sh
-make test
+make build
+```
+
+This unpacks Ruby dependencies and stages the application in `.local/`.
+Repeat after editing an example. Each example uses the installed interpreter.
+
+### Run
+
+```sh
 make run
 ```
 
@@ -32,11 +44,12 @@ make run
   `make integration` target exercises PostgreSQL and MySQL through Docker.
 * [Libraries](libraries/) runs seven scripts. Pick one with `make run FILE=storage.rb`.
 * [Rails URL Shortener](rails-url-shortener/) includes the upstream app,
-  frozen lockfile and a dedicated interpreter with its native extensions.
+  tests and frozen lockfile.
 
-The first build can take several minutes. Use `make clean` in that directory
-to remove the extracted files. The runtime archives are regular files so
-each copy works offline. Git stores identical archives once.
+### Test
+
+Run `make test` after building. Web tests use Python 3.10+ and make HTTP
+requests on loopback. `make clean` removes the prepared files.
 
 ## Maintainer workflow
 
@@ -154,7 +167,7 @@ tests on 32-bit targets, three GC compaction cases and two fork-dependent
 checks. The thread adapter runs cooperatively. These tests do not establish
 parallel access or cross-process locking semantics.
 
-See [Rails verification](rails/README.md#tests) for the seven Rails component
+See [Rails verification](rails/README.md#test) for the seven Rails component
 selections and their compatibility helpers. The Rails suite uses unchanged
 upstream assertions. It does not cover the entire Rails repository.
 
@@ -176,7 +189,7 @@ After `make shortener`, use the matching application-specific gruby and
 include the separately staged guest tree.
 
 ```sh
-.cache/locked-sdk/current/go-ruby/bin/gruby licenses -binary bin/shortener -root .cache/oss-guest > shortener-notices.txt
+.cache/locked-sdk/current/go-ruby/bin/gruby licenses -root .cache/oss-guest > shortener-notices.txt
 ```
 
 Inspect the REVIEW lines. Some gem archives omit notices. The scanner

@@ -1,9 +1,9 @@
 """Run the complete upstream Minitest suite, then exercise a live loopback server."""
 
 import hashlib
-import os
 import http.client
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -96,7 +96,14 @@ def request(addr, method, path, status, body=None):
 with tempfile.TemporaryDirectory() as store:
     for attempt in range(2):
         with subprocess.Popen(
-            ["bin/shortener", "-addr", "127.0.0.1:0", "-data-dir", store],
+            [str(Path(__file__).resolve().with_name("run"))],
+            env=dict(
+                os.environ,
+                GRUBY=gruby,
+                GUEST_ROOT=str(guest),
+                ADDR="127.0.0.1:0",
+                DATA_DIR=store,
+            ),
             stdout=subprocess.PIPE,
             text=True,
         ) as server:

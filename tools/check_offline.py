@@ -33,4 +33,5 @@ for name in sys.argv[1:] or examples:
             GOWORK="off",
         )
         print(f"Testing {name}", flush=True)
-        subprocess.run(["make", "test"], cwd=dest, env=env, check=True)
+        for target in ("build", "test"):
+            subprocess.run(["make", target], cwd=dest, env=env, check=True)
