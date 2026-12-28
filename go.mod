@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/lib/pq v1.12.3
-	github.com/syumai/go-ruby v0.0.0-20261228175558-d90c5103fbd6
+	github.com/syumai/go-ruby v0.0.0-20261228231833-afc98c759424
 )
 
 require (

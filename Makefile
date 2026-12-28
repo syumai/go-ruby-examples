@@ -68,9 +68,3 @@ STANDARD_EXAMPLES := rack roda sinatra sinatra/databases rails libraries
 check-examples: gruby
 	@set -e; for dir in $(STANDARD_EXAMPLES); do "$(GRUBY)" mod download "$$dir/gems.txt"; done
 	python3 tools/check_offline.py $(STANDARD_EXAMPLES)
-
-PUREGO_EXAMPLES := rack roda sinatra sinatra/databases libraries
-.PHONY: check-purego
-check-purego: gruby
-	@set -e; for dir in $(PUREGO_EXAMPLES); do "$(GRUBY)" mod download "$$dir/gems.txt"; done
-	PUREGO=1 python3 tools/check_offline.py $(PUREGO_EXAMPLES)

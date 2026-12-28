@@ -14,8 +14,6 @@ digests and compiles the application, dependencies and CRuby into `./server`.
 GNU Make users can also run `make build`. Rebuild after source changes. Once the Go and gem caches are populated,
 `GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Run `make clean` to remove build outputs.
 
-Use `make build PUREGO=1` to omit all external gem C extensions.
-
 ## Run
 
 ```sh

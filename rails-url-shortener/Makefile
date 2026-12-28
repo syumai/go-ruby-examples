@@ -11,9 +11,6 @@ BUNDLER_SHA := 1f76de64e7c5b5260d5e144f3f709a4369286f9154af08b3199702639860bb3b
 runtime:
 	GRUBY="$(BASE_GRUBY)" bash native.sh
 
-ifeq ($(PUREGO),1)
-build: ; @echo "This application requires the native SQLite profile" >&2; exit 1
-else
 build:
 	@"$$GRUBY" -e 'abort "Expected the shortener runtime" unless GRUBY_NATIVE_GEMS["sqlite3"] == "2.9.6" && GRUBY_NATIVE_GEMS["json"] == "2.21.2"'
 	@if test -d .local; then rm -r .local; fi
@@ -28,8 +25,6 @@ build:
 	"$$GRUBY" rack build -root $(GUEST) -o server -env RAILS_ENV=production \
 	  -env RACK_ENV=production -env SECRET_KEY_BASE -I /locked/gems/rack-3.2.7/lib \
 	  -I /locked/gems/json-2.21.2/lib /host/config.ru
-
-endif
 
 run:
 	@exec ./server
