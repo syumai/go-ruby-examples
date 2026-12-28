@@ -1,4 +1,9 @@
-# Rails 8.1.4.1 on CRuby 4.1.0
+# 豆ノート · Rails 8.1.4.1 on CRuby 4.1.0
+
+A coffee inventory with Japanese, server-rendered [ERB views](app/views/beans).
+Rails handles navigation, forms, validation, CSRF protection and flash messages.
+The illustrations and styles are embedded in the views. The app needs no
+JavaScript, asset server or external fonts.
 
 ## Build
 
@@ -21,14 +26,22 @@ the temporary `.local/` directory. Run `make clean` to remove build outputs.
 ./server
 ```
 
+Open [the shelf](http://127.0.0.1:9292/) in your browser. The first visit
+shows three coffees. Filter by roast level or search by name. Click a bag
+to see its notes, edit the remaining weight or delete it. Choose **＋ 豆を登録**
+to add a coffee. Each filter updates the count and total weight.
+
 Copy just `server` to another directory or machine with the same OS and
 architecture. No gruby, Go, Ruby, gems or source tree are needed at runtime.
 `make run` starts the existing binary. The default URL is http://127.0.0.1:9292.
 Use `./server -addr 127.0.0.1:9293` for a different port. Stop with Ctrl-C.
 Use `./server licenses` to print embedded notices.
 
-From another shell, try an ERB view, two visits in one cookie session and
-a write followed by a read through Active Record.
+## Other endpoints
+
+The existing JSON product API uses a separate table. Requests to
+`/?name=Ruby` still return the greeting JSON. To try the greeting view,
+the cookie counter and the API from another shell, run
 
 ```sh
 url=http://127.0.0.1:9292
@@ -50,6 +63,10 @@ and loses its writes on close. The sample disables background connection reaping
 image variants and uses SQLite's delete journal mode.
 
 ## Keep data across restarts
+
+The three sample beans are inserted only when the beans table is created.
+Existing product databases get the new table without changing their rows.
+With persistent storage, deleted samples stay deleted on restart.
 
 Use a dedicated directory outside the application source tree. The host
 mounts it read-write at /data and sets RAILS_DATABASE to
@@ -81,8 +98,9 @@ make test
 
 ## Scope
 
-`make test` covers JSON, ERB, sessions, product CRUD and persistence across
-two server processes. The vendor tree contains a fixed set of gems and
+`make test` submits the actual ERB forms with cookies and authenticity tokens,
+checks filtering, escaping and invalid submissions, then restarts the server
+to verify SQLite changes. It also covers the JSON endpoints and sessions. The vendor tree contains a fixed set of gems and
 minimal Bundler and Rails specifications. The HTML adapters implement a
 subset of Nokogiri and Rails sanitization. Use trusted local inputs. Native
 threads, arbitrary dynamic extensions and sockets are unavailable.

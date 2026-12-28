@@ -12,7 +12,7 @@ separate directory and a standard Rack entry point.
 | Rack 3.2.9 | [rack/config.ru](rack/config.ru) | A callable Rack application |
 | Roda 3.111.0 | [roda/config.ru](roda/config.ru) | Routing, JSON and POST bodies |
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
-| Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | ERB, encrypted sessions and Active Record with SQLite3 |
+| Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | [Coffee inventory](rails/README.md) with ERB forms, search and SQLite3 |
 
 ## Build one example
 

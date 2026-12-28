@@ -1,0 +1,39 @@
+<div class="art" aria-hidden="true">
+  <svg viewBox="0 0 340 216" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="174" cy="190" rx="82" ry="8" fill="#432d23" opacity=".13"/>
+    <% [[80,167,-30],[64,181,32],[253,173,47],[274,181,-24]].each do |x,y,r| %>
+      <g transform="translate(<%= x %> <%= y %>) rotate(<%= r %>)">
+        <ellipse rx="7" ry="10" fill="#563729"/>
+        <path d="M0 -8 C-6 0 5 1 0 8" stroke="#d0a67a" stroke-width="1.6" fill="none"/>
+      </g>
+    <% end %>
+    <g stroke="#422e24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M120 25H222L234 174L222 190H108L116 48Z" fill="var(--ink)"/>
+      <path d="M115 24H222L218 47L223 157L218 190H108L114 159L119 47Z" fill="var(--bag)"/>
+      <path d="M119 47H218L222 24H115Z" fill="#fff" opacity=".14" stroke="none"/>
+      <path d="M119 47H218M116 33H220M120 52L127 64M218 48L209 64M115 159L125 148M222 156L209 147M219 188L210 176M110 185L124 173" fill="none"/>
+      <path d="M120 40H216M126 179H203" stroke-width="1" stroke-dasharray="2 3"/>
+      <rect x="129" y="66" width="78" height="94" rx="3" fill="#fff9e9"/>
+    </g>
+    <g fill="var(--ink)">
+      <% if bean.roast == "light" %>
+        <circle cx="168" cy="104" r="19" fill="#ee8137"/>
+        <% 9.times do |i| %>
+          <path d="M168 77v5" transform="rotate(<%= i * 20 - 80 %> 168 104)" stroke="currentColor" stroke-width="1.6"/>
+        <% end %>
+        <path d="M138 120 Q142 99 165 111T198 110V125H138Z"/>
+        <path d="M138 123Q156 121 169 112T198 109V125H138Z" fill="var(--bag)" stroke="#fff9e9" stroke-width="2"/>
+      <% elsif bean.roast == "medium" %>
+        <circle cx="183" cy="91" r="11" fill="#ef9555"/>
+        <path d="M137 124L162 83L186 124Z"/>
+        <path d="M151 102L162 83L172 100L162 96L157 102L155 98Z" fill="var(--bag)"/>
+        <path d="M161 125L181 100L200 125Z" fill="var(--bag)" stroke="#fff9e9" stroke-width="2"/>
+      <% else %>
+        <path d="M179 81A20 20 0 1 0 192 112A20 20 0 0 1 179 81" fill="#c5693e"/>
+        <path d="M187 86l2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM145 84l2 4 4 2-4 1-2 5-1-5-4-1 4-2Z"/>
+        <path d="M137 125L149 108L163 125L183 113L199 125Z"/>
+      <% end %>
+      <text x="168" y="146" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" letter-spacing="1.5"><%= bean.roast.upcase %></text>
+    </g>
+  </svg>
+</div>

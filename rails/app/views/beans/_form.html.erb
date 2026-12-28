@@ -1,0 +1,18 @@
+<%= form_with model: bean, local: true, class: "editor" do |f| %>
+  <h1><%= bean.persisted? ? "豆を編集" : "豆を登録" %></h1>
+  <% if bean.errors.any? %>
+    <ul role="alert"><% bean.errors.each do |error| %><li><%= error.message %></li><% end %></ul>
+  <% end %>
+  <%= f.label :name, "豆の名前" %>
+  <%= f.text_field :name, required: true, maxlength: 60, placeholder: "例：ケニア キリニャガ" %>
+  <%= f.label :roast, "焙煎度" %>
+  <%= f.select :roast, Bean::ROASTS.invert %>
+  <%= f.label :grams, "残量（g）" %>
+  <%= f.number_field :grams, min: 0, max: 9999, required: true %>
+  <%= f.label :notes, "テイスティングメモ（任意）" %>
+  <%= f.text_area :notes, rows: 4, maxlength: 500, placeholder: "香りや味わい、おすすめの淹れ方など" %>
+  <div class="actions">
+    <%= f.submit bean.persisted? ? "変更を保存" : "登録する", class: "primary" %>
+    <%= link_to "キャンセル", bean.persisted? ? bean_path(bean) : root_path %>
+  </div>
+<% end %>

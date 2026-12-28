@@ -38,14 +38,18 @@ def check_binary(name, build, dest):
                 expected = 404
             else:
                 client.request(
-                    "GET", "/up" if name == "rails-url-shortener" else "/?name=Ruby"
+                    "GET",
+                    {"rails": "/", "rails-url-shortener": "/up"}.get(
+                        name, "/?name=Ruby"
+                    ),
                 )
                 expected = 200
             response = client.getresponse()
             data = response.read()
-            if response.status != expected or (
-                name in ("rails", "rack", "roda", "sinatra")
-                and b"Hello, Ruby!" not in data
+            if (
+                response.status != expected
+                or (name == "rails" and "コーヒー豆の棚".encode() not in data)
+                or (name in ("rack", "roda", "sinatra") and b"Hello, Ruby!" not in data)
             ):
                 raise RuntimeError((response.status, data[:200]))
             print(name, "standalone HTTP", response.status, flush=True)

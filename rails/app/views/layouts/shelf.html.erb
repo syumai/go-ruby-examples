@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= @bean&.name.presence || "コーヒー豆の棚" %> | 豆ノート</title>
+  <%= csrf_meta_tags %>
+  <style><%= render "beans/style" %></style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a href="/" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><ellipse transform="rotate(35 16 16)" cx="16" cy="16" rx="11" ry="15"/><path d="M25 4C13 8 20 23 7 28" stroke="#faf8f2" stroke-width="2.5" fill="none"/></svg>豆ノート</a>
+    <%= link_to "＋ 豆を登録", new_bean_path, class: "primary" %>
+  </div></header>
+  <main class="wrap">
+    <% flash.each do |type, message| %><p role="status" class="flash"><%= message %></p><% end %>
+    <%= yield %>
+  </main>
+  <footer class="wrap">豆ノート <span>Ruby on Rails <%= Rails.version %> ・ gruby</span></footer>
+</body>
+</html>

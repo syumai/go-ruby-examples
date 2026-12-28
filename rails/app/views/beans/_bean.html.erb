@@ -1,0 +1,9 @@
+<%= link_to bean, class: "card #{bean.roast}" do %>
+  <%= render "bag", bean: bean %>
+  <div class="info">
+    <div class="line"><span class="tag"><%= bean.roast_name %></span><span class="weight"><b><%= bean.grams %></b> g</span></div>
+    <h2><%= bean.name %></h2>
+    <p><%= bean.notes %></p>
+    <span class="more">詳細を見る <span>→</span></span>
+  </div>
+<% end %>

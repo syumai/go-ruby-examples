@@ -1,0 +1,17 @@
+<%= link_to "← 棚に戻る", root_path, class: "back" %>
+<article class="detail <%= @bean.roast %>">
+  <%= render "bag", bean: @bean %>
+  <div class="info">
+    <span class="tag"><%= @bean.roast_name %></span>
+    <h1><%= @bean.name %></h1>
+    <div class="weight">残量　<b><%= @bean.grams %></b> g</div>
+    <h2>テイスティングメモ</h2>
+    <p><%= @bean.notes.presence || "まだメモがありません。" %></p>
+    <%= link_to "編集する", edit_bean_path(@bean), class: "primary" %>
+    <details>
+      <summary>この豆を削除</summary>
+      <p>棚から削除しますか？ 元に戻すことはできません。</p>
+      <%= button_to "削除する", @bean, method: :delete, class: "danger" %>
+    </details>
+  </div>
+</article>
