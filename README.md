@@ -1,5 +1,9 @@
 # go-ruby examples
 
+**[Distribution and third-party licenses](DISTRIBUTION.md)**
+
+Review the MySQL driver source requirements and the URL shortener’s restricted development dependencies before packaging. The project’s [MIT license](LICENSE) covers its original code.
+
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point.
 
