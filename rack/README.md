@@ -1,5 +1,8 @@
 # Rack on go-ruby
 
+For the same server workflow with four native C extensions, see
+[the standalone SDK example](native/). This basic example needs no host Ruby.
+
 ## Build
 
 Install [gruby](https://github.com/syumai/go-ruby#the-gruby-command) with Go 1.27.5+ and build from this directory.

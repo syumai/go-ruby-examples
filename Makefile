@@ -68,3 +68,8 @@ STANDARD_EXAMPLES := rack roda sinatra sinatra/databases rails libraries
 check-examples: gruby
 	@set -e; for dir in $(STANDARD_EXAMPLES); do "$(GRUBY)" mod download "$$dir/gems.txt"; done
 	python3 tools/check_offline.py $(STANDARD_EXAMPLES)
+
+.PHONY: check-native
+check-native: gruby
+	$(MAKE) -C rack/native prepare
+	python3 tools/check_offline.py rack/native

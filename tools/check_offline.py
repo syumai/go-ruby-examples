@@ -10,6 +10,7 @@ from pathlib import Path
 
 examples = [
     "rack",
+    "rack/native",
     "roda",
     "sinatra",
     "sinatra/databases",
@@ -19,7 +20,7 @@ examples = [
 ]
 
 
-def check_binary(name, build, dest):
+def check_binary(name, build, dest, mode=None):
     dest.mkdir()
     program = "examples" if name == "libraries" else "server"
     shutil.copy2(build / program, dest / program)
@@ -30,6 +31,8 @@ def check_binary(name, build, dest):
     ).stdout
     if "github.com/syumai/go-ruby (original code, MIT)" not in notices:
         raise RuntimeError(f"{name}: missing go-ruby notice, update gruby")
+    if mode and f"GRUBYNATIVE={mode}" not in notices:
+        raise RuntimeError(f"{name}: missing {mode} notices")
     print(name, "standalone licenses verified", flush=True)
     if program == "examples":
         subprocess.run(["./examples"], check=True, **clean)
@@ -55,8 +58,9 @@ def check_binary(name, build, dest):
             data = response.read()
             if (
                 response.status != expected
+                or (mode and f"wasm32-wasi / {mode}".encode() not in data)
                 or (name == "rails" and "コーヒー豆の棚".encode() not in data)
-                or (name in ("rack", "roda", "sinatra") and b"Hello, Ruby!" not in data)
+                or (name in ("rack", "rack/native", "roda", "sinatra") and b"Hello, Ruby!" not in data)
             ):
                 raise RuntimeError((response.status, data[:200]))
             print(name, "standalone HTTP", response.status, flush=True)
@@ -87,6 +91,10 @@ for name in sys.argv[1:] or examples:
                     env.setdefault("GRUBY", str(cli.resolve()))
                     break
         print("Testing", name, flush=True)
-        subprocess.run(["make", "build"], cwd=build, env=env, check=True)
-        check_binary(name, build, Path(tmp, "standalone"))
-        subprocess.run(["make", "test"], cwd=build, env=env, check=True)
+        modes = ("link", "load") if name == "rack/native" else (None,)
+        for mode in modes:
+            if mode:
+                env["GRUBYNATIVE"] = mode
+            subprocess.run(["make", "build"], cwd=build, env=env, check=True)
+            check_binary(name, build, Path(tmp, mode or "standalone"), mode)
+            subprocess.run(["make", "test"], cwd=build, env=env, check=True)

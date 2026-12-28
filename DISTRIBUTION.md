@@ -12,6 +12,11 @@ dependencies. Run `./server licenses` or `./examples licenses` to export their
 notices. Inspect REVIEW entries and verify source availability obligations
 before shipping. The libraries example uses colorize 1.1.0. Keep its
 original source gem from the download cache and address GPL requirements.
+For [Rack with native C extensions](rack/native/), check the server's own
+`licenses -strict` output under `licenses/native-sdk` for gem notices and
+the selected link mode. Review vendored C sources and linked libraries too.
+The build Ruby is excluded from the server.
+
 The standalone shortener excludes Brakeman, bundler-audit and rubocop-rails-omakase.
 Their names remain in the original lockfile. The full developer installation
 below is separate.

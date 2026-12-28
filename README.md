@@ -6,11 +6,12 @@ Review the MySQL driver source requirements and the URL shortener’s restricted
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point. The examples are tested
-with [gruby afc98c7](https://github.com/syumai/go-ruby/commit/afc98c7).
+with [gruby 64b1151](https://github.com/syumai/go-ruby/commit/64b1151).
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
 | Rack 3.2.9 | [rack/config.ru](rack/config.ru) | A callable Rack application |
+| Rack with native extensions | [rack/native/config.ru](rack/native/config.ru) | Wasm CRuby with bcrypt, ERB, fast_blank and websocket-driver |
 | Roda 3.111.0 | [roda/config.ru](roda/config.ru) | Routing, JSON and POST bodies |
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
 | Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | [Coffee inventory](rails/README.md) with ERB, Turbo Frames, Stimulus and SQLite3 |
@@ -22,14 +23,18 @@ go install github.com/syumai/go-ruby/cmd/gruby@latest
 ```
 
 If your Go proxy still serves an older revision, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@afc98c7`.
+with `go install github.com/syumai/go-ruby/cmd/gruby@64b1151`.
 Make sure the Go binary directory is on your PATH.
 
 ## Build one example
 
 Copy an example directory and work inside it with Go 1.27.5+, GNU Make
 and gruby. The six standard examples need no host Ruby or sibling checkouts.
-The [URL shortener](rails-url-shortener/) requires a one-time native build
+The optional [native Rack example](rack/native/) also needs a C toolchain
+and Ruby with mkmf to package extensions. Use `make build GRUBYNATIVE=load`
+to switch from static linking to dynamic loading. Both builds keep CRuby
+in Wasm and run the C extensions with host privileges.
+The [URL shortener](rails-url-shortener/) requires a one-time custom Wasm build
 for the versions in its upstream lockfile.
 
 ```sh
@@ -53,6 +58,8 @@ to a compatible machine. `make run` starts it without rebuilding.
 
 * [Rack](rack/), [Roda](roda/), [Sinatra](sinatra/) and [Rails](rails/)
   serve HTTP at http://127.0.0.1:9292.
+* [Rack with native extensions](rack/native/) reports the interpreter,
+  extension mode and versions at http://127.0.0.1:9292/status.
 * [Sinatra databases](sinatra/databases/) uses embedded SQLite. The optional
   `make integration` target exercises PostgreSQL and MySQL through Docker.
 * [Libraries](libraries/) builds a CLI named `examples`. Run `./examples storage.rb` to select one script.
@@ -74,7 +81,8 @@ and run it with an empty PATH before the HTTP tests. This check uses Go 1.27.5 f
 the embedded toolchain notices and uses the local locked runtime from `make runtime` or
 `make shortener`, falling back to `gruby-shortener` on PATH.
 Run `make check-examples` to cache the gems and test the six standard examples.
-The standalone checks run with the Go proxy disabled after this step.
+Run `make check-native` for the Rack SDK example in both link and load modes.
+The standalone checks run with the Go proxy disabled after caching the gems.
 
 ### External Rails application
 
