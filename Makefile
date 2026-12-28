@@ -1,3 +1,5 @@
+guest := app
+include rails/assets.mk
 FLAGS := $(shell cd ../go-ruby && sh flags.sh)
 .PHONY: prepare build test suites
 prepare:
@@ -6,6 +8,7 @@ prepare:
 	for dir in rack roda sinatra; do mkdir -p app/$$dir; cp $$dir/*.ru app/$$dir/; if test -f $$dir/app.rb; then cp $$dir/app.rb app/$$dir/; fi; done
 	mkdir -p app/rails
 	cp -R rails/config.ru rails/app rails/db rails/config rails/tmp rails/log rails/Gemfile app/rails/
+	$(copy_hotwire)
 build: prepare
 	CGO_ENABLED=0 go build $(FLAGS) -o bin/serve .
 test: prepare

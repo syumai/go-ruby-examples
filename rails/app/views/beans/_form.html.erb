@@ -1,4 +1,4 @@
-<%= form_with model: bean, local: true, class: "editor" do |f| %>
+<%= form_with model: bean, local: true, class: "editor", data: { controller: "inventory" } do |f| %>
   <h1><%= bean.persisted? ? "豆を編集" : "豆を登録" %></h1>
   <% if bean.errors.any? %>
     <ul role="alert"><% bean.errors.each do |error| %><li><%= error.message %></li><% end %></ul>
@@ -8,9 +8,15 @@
   <%= f.label :roast, "焙煎度" %>
   <%= f.select :roast, Bean::ROASTS.invert %>
   <%= f.label :grams, "残量（g）" %>
-  <%= f.number_field :grams, min: 0, max: 9999, required: true %>
+  <div class="quantity">
+    <button type="button" hidden data-inventory-target="step" data-action="inventory#subtract" aria-label="15グラム減らす">−15 g</button>
+    <%= f.number_field :grams, min: 0, max: 9999, required: true, data: { inventory_target: "grams", action: "input->inventory#refresh" } %>
+    <button type="button" hidden data-inventory-target="step" data-action="inventory#add" aria-label="15グラム増やす">＋15 g</button>
+  </div>
+  <output for="bean_grams" data-inventory-target="servings"></output>
   <%= f.label :notes, "テイスティングメモ（任意）" %>
-  <%= f.text_area :notes, rows: 4, maxlength: 500, placeholder: "香りや味わい、おすすめの淹れ方など" %>
+  <%= f.text_area :notes, rows: 4, data: { inventory_target: "notes", action: "input->inventory#count" }, maxlength: 500, placeholder: "香りや味わい、おすすめの淹れ方など" %>
+  <span class="counter" data-inventory-target="counter"></span>
   <div class="actions">
     <%= f.submit bean.persisted? ? "変更を保存" : "登録する", class: "primary" %>
     <%= link_to "キャンセル", bean.persisted? ? bean_path(bean) : root_path %>

@@ -10,7 +10,7 @@ P = pathlib.Path
 
 notice = re.compile(
     r"(?:mit-license|license|licence|notice|copyright|copying|legal|bsdl|ofl)(?:[.-](?:md|txt|rdoc|rst|html|ja|mit|bsd|apache|2.0))?",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -36,7 +36,8 @@ def install(line):
             if (
                 not m.isfile()
                 or not (
-                    m.name.startswith(("lib/", "data/")) or notice.fullmatch(m.name)
+                    m.name.startswith(("lib/", "data/", "app/assets/javascripts/"))
+                    or notice.fullmatch(m.name)
                 )
                 or ".." in m.name.split("/")
             ):

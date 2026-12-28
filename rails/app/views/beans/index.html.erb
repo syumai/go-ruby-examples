@@ -1,3 +1,4 @@
+<turbo-frame id="shelf" target="_top">
 <div class="heading">
   <h1>コーヒー豆の棚</h1>
   <span class="summary"><b><%= @beans.size %></b> 種類　/　合計 <b><%= @beans.sum(:grams) %></b> g</span>
@@ -5,10 +6,10 @@
 <div class="tools">
   <nav aria-label="焙煎度で絞り込み">
     <% {nil => "すべて"}.merge(Bean::ROASTS).each do |code, label| %>
-      <%= link_to label, root_path(roast: code, q: @query.presence), class: ("active" if code == @roast), aria: {current: code == @roast ? "page" : nil} %>
+      <%= link_to label, root_path(roast: code, q: @query.presence), data: { turbo_frame: "shelf", turbo_action: "advance" }, class: ("active" if code == @roast), aria: {current: code == @roast ? "page" : nil} %>
     <% end %>
   </nav>
-  <%= form_with url: root_path, method: :get, class: "search", local: true do |f| %>
+  <%= form_with url: root_path, method: :get, class: "search", data: { turbo_frame: "shelf", turbo_action: "advance" }, local: true do |f| %>
     <%= hidden_field_tag :roast, @roast if @roast %>
     <%= f.search_field :q, value: @query, placeholder: "豆の名前で検索", "aria-label": "豆の名前で検索" %>
     <button aria-label="検索"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
@@ -20,9 +21,10 @@
 <% if @beans.empty? %>
   <section class="empty">
     <% if @roast || @query.present? %>
-      <h2>条件に合う豆がありません</h2><%= link_to "絞り込みを解除", root_path %>
+      <h2>条件に合う豆がありません</h2><%= link_to "絞り込みを解除", root_path, data: { turbo_frame: "shelf", turbo_action: "advance" } %>
     <% else %>
       <h2>棚は空です</h2><%= link_to "最初の豆を登録", new_bean_path %>
     <% end %>
   </section>
 <% end %>
+</turbo-frame>

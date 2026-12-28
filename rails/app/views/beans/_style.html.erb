@@ -74,3 +74,11 @@ summary { color:#953f2c; margin-bottom:12px }
   .primary { padding:10px 15px }
 }
 @media (max-width:560px) { .grid { grid-template-columns:minmax(0,1fr) } }
+turbo-frame { display:block }
+turbo-frame[busy] .grid { opacity:.65 }
+.quantity { display:flex; align-items:center; gap:10px }
+.quantity input { min-width:0 }
+.quantity button { flex:none; padding:10px; border-radius:8px; border:1px solid var(--line); background:#faf8f2; color:var(--green); font-weight:600 }
+.quantity button:hover { background:#e0eee3 }
+.editor output,.counter { display:block; color:#685f57; font-size:13px; margin-top:4px }
+.counter { text-align:right }

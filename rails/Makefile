@@ -1,13 +1,16 @@
+guest := .local/app
+include assets.mk
 GRUBY ?= gruby
 export GRUBY
 
-.PHONY: build run test clean
+.PHONY: build run test test-browser clean
 build:
 	@if test -d .local; then rm -r .local; fi
 	mkdir -p .local/app/rails
 	cp LICENSE .local/app/
 	"$$GRUBY" gem install -dir .local/app/vendor gems.txt
 	cp -R config.ru Gemfile app config db log tmp .local/app/rails/
+	$(copy_hotwire)
 	cp -R rails_gems rails_support .local/app/
 	mkdir -p .local/app/rails_gems/gems/rails-8.1.4.1
 	cp .local/app/vendor/rails-8.1.4.1/MIT-LICENSE .local/app/rails_gems/gems/rails-8.1.4.1/LICENSE
@@ -22,6 +25,9 @@ run:
 
 test:
 	python3 test.py
+
+test-browser:
+	node hotwire.test.cjs
 
 clean:
 	@if test -d .local; then rm -r .local; fi

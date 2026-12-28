@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= @bean&.name.presence || "コーヒー豆の棚" %> | 豆ノート</title>
   <%= csrf_meta_tags %>
+  <script type="module" src="/assets/application.js" data-turbo-track="reload"></script>
+  <meta name="turbo-cache-control" content="no-cache">
   <style><%= render "beans/style" %></style>
 </head>
 <body>

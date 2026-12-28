@@ -2,13 +2,16 @@
 
 A coffee inventory with Japanese, server-rendered [ERB views](app/views/beans).
 Rails handles navigation, forms, validation, CSRF protection and flash messages.
-The illustrations and styles are embedded in the views. The app needs no
-JavaScript, asset server or external fonts.
+Turbo Drive handles navigation and submissions. A Turbo Frame updates the
+shelf, totals and filters while preserving the header. The [Stimulus controller](app/javascript/assets/application.js)
+adjusts inventory in 15 g steps, estimates servings and counts memo characters.
+The standard Rails forms and links still work with JavaScript disabled.
 
 ## Build
 
 Use Go 1.26+, GNU Make and [gruby](https://github.com/syumai/go-ruby#build-a-standalone-binary)
-with `gem install` and `rack build` support. Run here.
+with support for installing gem JavaScript assets. Update older gruby builds
+before running these commands here.
 
 ```sh
 make build
@@ -16,7 +19,9 @@ make build
 
 gruby downloads the versions in [gems.txt](gems.txt), checks their SHA-256
 digests and compiles the application, dependencies and CRuby into `./server`.
-Rebuild after source changes. Once the Go and gem caches are populated,
+The [asset rules](assets.mk) copy the browser modules from turbo-rails and
+stimulus-rails into the embedded app. Rack serves them locally, without a CDN,
+Node.js or a separate asset pipeline. Rebuild after source changes. Once the Go and gem caches are populated,
 `GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Keep data outside
 the temporary `.local/` directory. Run `make clean` to remove build outputs.
 
@@ -95,6 +100,16 @@ After building, run the HTTP tests with Python 3.10+ (standard library).
 ```sh
 make test
 ```
+
+For optional mobile browser coverage, install Playwright and its Chromium
+browser in a development environment with Node.js, then run
+
+```sh
+make test-browser
+```
+
+This starts the built server on an ephemeral port and checks frame navigation,
+Stimulus controls, validation and CRUD without contacting external services.
 
 ## Scope
 

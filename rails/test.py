@@ -61,6 +61,12 @@ def submit(client, page, status, **values):
 def create_bean(client):
     html, response = request(client, "GET", "/")
     assert response.getheader("Content-Type").startswith("text/html")
+    assert '<turbo-frame id="shelf"' in html
+    assert 'src="/assets/application.js"' in html
+    for name in ("application", "turbo", "stimulus"):
+        module, res = request(client, "GET", f"/assets/{name}.js")
+        assert "javascript" in res.getheader("Content-Type")
+        assert "export" in module or "Application.start()" in module
     assert "コーヒー豆の棚" in html and "375" in html
     assert html.count('class="card ') == 3
     values = {
