@@ -5,7 +5,8 @@
 Review the MySQL driver source requirements and the URL shortener’s restricted development dependencies before packaging. The project’s [MIT license](LICENSE) covers its original code.
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
-separate directory and a standard Rack entry point.
+separate directory and a standard Rack entry point. The examples are tested
+with [gruby a0f43d5](https://github.com/syumai/go-ruby/commit/a0f43d5).
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -14,15 +15,24 @@ separate directory and a standard Rack entry point.
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
 | Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | [Coffee inventory](rails/README.md) with ERB, Turbo Frames, Stimulus and SQLite3 |
 
-## Build one example
-
-Copy any example directory and work inside it. Install Go 1.26+, GNU Make
-and [gruby](https://github.com/syumai/go-ruby#the-gruby-command).
-The URL shortener uses the [lockfile-specific build](rails-url-shortener/).
-No system Ruby is needed.
+## Install gruby
 
 ```sh
 go install github.com/syumai/go-ruby/cmd/gruby@latest
+```
+
+If your Go proxy still serves an older revision, install the tested build
+with `go install github.com/syumai/go-ruby/cmd/gruby@a0f43d5`.
+Make sure the Go binary directory is on your PATH.
+
+## Build one example
+
+Copy an example directory and work inside it with Go 1.26+, GNU Make
+and gruby. The six standard examples need no host Ruby or sibling checkouts.
+The [URL shortener](rails-url-shortener/) requires a one-time native build
+for the versions in its upstream lockfile.
+
+```sh
 make build
 ```
 
@@ -59,7 +69,12 @@ requests on loopback. `make clean` removes the prepared files.
 The remaining commands run from the repository root. They rebuild dependencies
 from upstream and run broader compatibility suites. After warming the build caches, run
 `python3 tools/check_offline.py` to build each example offline, move just its
-binary into an empty directory, run with an empty PATH and test the application.
+binary into an empty directory, verify its notices with `licenses -strict`
+and run it with an empty PATH before the HTTP tests. This check uses Go 1.27.5 for
+the embedded toolchain notices and uses the local locked runtime from `make runtime` or
+`make shortener`, falling back to `gruby-shortener` on PATH.
+Run `make check-examples` to cache the gems and test the six standard examples.
+The standalone checks run with the Go proxy disabled after this step.
 
 ### External Rails application
 
@@ -71,12 +86,11 @@ separate from the framework selections below.
 
 ### Shared server
 
-Use Go 1.26 or newer (tested with 1.27.5), Python 3.10+, Make and two sibling
-checkouts. The first Go build compiles the translated Ruby interpreter and
-can take several minutes. The pre-generated sources are in go-ruby.
+Use Go 1.26 or newer (tested with 1.27.5), Python 3.10+, Make and gruby.
+Go resolves the published go-ruby and rubywasm2go modules. The first build
+can take several minutes.
 
 ```sh
-gh repo clone syumai/go-ruby
 gh repo clone syumai/go-ruby-examples
 cd go-ruby-examples
 make build
@@ -102,18 +116,18 @@ extensions. See [go-ruby](https://github.com/syumai/go-ruby) for limits.
 
 ## Library examples
 
-Run `make libraries` to execute all seven files with gruby. The pinned packages
-in [gems.txt](gems.txt) include transitive and test dependencies. Preparation
+Run `make libraries` to execute all seven files with `gruby run libraries/main.rb`.
+The [library pins](libraries/gems.txt) include transitive dependencies. Preparation
 checks SHA-256 before unpacking Ruby sources and data.
 
-* [Application code](libraries/application.rb) uses Active Support, I18n,
+* [Application code](libraries/lib/application.rb) uses Active Support, I18n,
   Zeitwerk, Hashie and Sequel's mock adapter for SQL generation.
-* [Validation](libraries/validation.rb) uses Active Model 8.1.4.1.
-* [Data](libraries/data.rb) covers JSON, CSV, YAML, TOML, XML and compression.
-* [Storage](libraries/storage.rb) stores binary MessagePack data in a SQLite transaction.
-* [Web](libraries/web.rb) covers routing, URI handling, JWT HS256 and Rack::Test.
-* [Templates](libraries/templates.rb) includes ERB, Liquid, Mustache and Markdown.
-* [Tools](libraries/tools.rb) includes CLI output and RSpec expectations.
+* [Validation](libraries/lib/validation.rb) uses Active Model 8.1.4.1.
+* [Data](libraries/lib/data.rb) covers JSON, CSV, YAML, TOML, XML and compression.
+* [Storage](libraries/lib/storage.rb) stores binary MessagePack data in a SQLite transaction.
+* [Web](libraries/lib/web.rb) covers routing, URI handling, JWT HS256 and Rack::Test.
+* [Templates](libraries/lib/templates.rb) includes ERB, Liquid, Mustache and Markdown.
+* [Tools](libraries/lib/tools.rb) includes CLI output and RSpec expectations.
 
 ## Verification and measurements
 

@@ -40,7 +40,7 @@ for name in [
 ]:
     p = subprocess.run(
         [
-            os.getenv("GRUBY", "../go-ruby/bin/gruby"),
+            os.getenv("GRUBY", "gruby"),
             "-root",
             "app",
             "-e",

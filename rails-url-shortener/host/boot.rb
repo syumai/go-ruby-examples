@@ -23,6 +23,8 @@ original = %w[Gemfile Gemfile.lock].to_h { |f| [File.absolute_path(f), File.binr
 verify_files = -> { original.each { |path, data| raise "changed #{path}" unless File.binread(path) == data } }
 at_exit { verify_files.call }
 
+# Load gruby’s parser before Bundler adds the Darwin native gem to the path.
+require "nokogiri"
 require "bundler/setup"
 $LOAD_PATH.unshift("/host", "/rails_support")
 # The HTTP listener lives in Go. Neither native server nor debugger runs here.

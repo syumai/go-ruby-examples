@@ -9,4 +9,4 @@ tar -xzf "$file" -C "$root" --strip-components=1 nio4r-2.7.5/spec
 bash compatibility/rspec.sh
 cp -R .cache/compat/rspec "$root/"
 cp compatibility/nio-spec.rb "$root/"
-../go-ruby/bin/gruby -root "$root" -e 'load "/nio-spec.rb"'
+"${GRUBY:-gruby}" -root "$root" -e 'load "/nio-spec.rb"'

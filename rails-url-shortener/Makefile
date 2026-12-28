@@ -1,10 +1,16 @@
-GRUBY ?= gruby-shortener
+.DEFAULT_GOAL := build
+BASE_GRUBY ?= gruby
+LOCAL_GRUBY := $(CURDIR)/.runtime/current/go-ruby/bin/gruby
+GRUBY ?= $(if $(wildcard .runtime/current/go-ruby/bin/gruby),$(LOCAL_GRUBY),gruby-shortener)
 export GRUBY
 export GRUBY_VM_PACKAGE := p14
 GUEST := .local/.cache/oss-guest
 BUNDLER_SHA := 1f76de64e7c5b5260d5e144f3f709a4369286f9154af08b3199702639860bb3b
 
-.PHONY: build run test clean
+.PHONY: runtime build run test clean
+runtime:
+	GRUBY="$(BASE_GRUBY)" bash native.sh
+
 build:
 	@"$$GRUBY" -e 'abort "Expected the shortener runtime" unless GRUBY_NATIVE_GEMS["sqlite3"] == "2.9.6" && GRUBY_NATIVE_GEMS["json"] == "2.21.2"'
 	@if test -d .local; then rm -r .local; fi

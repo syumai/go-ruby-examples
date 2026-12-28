@@ -5,6 +5,10 @@ import { execFileSync } from "node:child_process";
 import { WASI } from "node:wasi";
 import { createSession } from "../../ruby-wasm/ruby.mjs";
 
+const goRuby = execFileSync(
+  "go", ["mod", "download", "-json", "github.com/syumai/go-ruby"],
+  { encoding: "utf8" },
+);
 const specs = process.argv[3] === "--bcrypt-spec";
 const root = resolve(process.argv[2]);
 const temp = mkdtempSync(join(tmpdir(), "gruby-"));
@@ -15,8 +19,8 @@ try {
     env: { HOME: "/stdlib" },
     preopens: {
       ...(specs ? { "/rspec": resolve(".cache/compat/rspec") } : {}),
-      "/logger": resolve(".cache/compat/logger/lib"),
-      "/compat": resolve("../go-ruby/internal/compat"),
+      "/logger": resolve(".cache/compat/rspec/logger-1.7.0/lib"),
+      "/compat": join(JSON.parse(goRuby).Dir, "internal/compat"),
       "/stdlib": temp,
       "/native": join(root, ".wasmify/gems"),
     },

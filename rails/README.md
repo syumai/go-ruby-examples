@@ -9,11 +9,10 @@ The standard Rails forms and links still work with JavaScript disabled.
 
 ## Build
 
-Use Go 1.26+, GNU Make and [gruby](https://github.com/syumai/go-ruby#build-a-standalone-binary)
-with support for installing gem JavaScript assets. Update older gruby builds
-before running these commands here.
+Use Go 1.26+ and GNU Make. Run these commands in this directory.
 
 ```sh
+go install github.com/syumai/go-ruby/cmd/gruby@latest
 make build
 ```
 
@@ -116,6 +115,6 @@ Stimulus controls, validation and CRUD without contacting external services.
 `make test` submits the actual ERB forms with cookies and authenticity tokens,
 checks filtering, escaping and invalid submissions, then restarts the server
 to verify SQLite changes. It also covers the JSON endpoints and sessions. The vendor tree contains a fixed set of gems and
-minimal Bundler and Rails specifications. The HTML adapters implement a
-subset of Nokogiri and Rails sanitization. Use trusted local inputs. Native
+minimal Bundler and Rails specifications. The app uses gruby’s read-only Nokogiri support and a
+[local adapter](rails_support/rails-html-sanitizer.rb) for Rails sanitization. Use trusted local inputs. Native
 threads, arbitrary dynamic extensions and sockets are unavailable.

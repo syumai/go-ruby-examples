@@ -2,16 +2,18 @@
 
 import argparse
 import hashlib
-import io
+import os
 import subprocess
-import tarfile
 import urllib.request
 from pathlib import Path
 
 root = Path("compatibility")
 cache = Path(".cache/compat")
 cache.mkdir(exist_ok=True, parents=True)
-cli = ["../go-ruby/bin/gruby", "ext", "build", "-pins", "compatibility/extensions.lock"]
+cli = [
+    os.environ.get("GRUBY", "gruby"), "ext", "build",
+    "-pins", "compatibility/extensions.lock",
+]
 
 
 def fetch(url, file, digest):
@@ -24,22 +26,6 @@ def fetch(url, file, digest):
     if hashlib.sha256(file.read_bytes()).hexdigest() != digest:
         raise ValueError(file)
     return file
-
-
-def prepare_logger():
-    file = fetch(
-        "https://rubygems.org/downloads/logger-1.7.0.gem",
-        Path(".cache/logger-1.7.0.gem"),
-        "196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203",
-    )
-    with tarfile.open(file) as archive:
-        data = archive.extractfile("data.tar.gz").read()
-    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-        archive.extractall(
-            cache / "logger",
-            members=[m for m in archive if m.name.startswith("lib/")],
-            filter="data",
-        )
 
 
 def run(project, rev, digest, expected, args):
@@ -95,7 +81,7 @@ unknown = set(args.projects) - {p[0] for p in projects}
 if unknown:
     parser.error(f"Unknown project(s): {sorted(unknown)}")
 if not args.plan:
-    prepare_logger()
+    subprocess.run(["bash", "compatibility/rspec.sh"], check=True)
 results = []
 for project, rev, digest, expected in projects:
     if not args.projects or project in args.projects:

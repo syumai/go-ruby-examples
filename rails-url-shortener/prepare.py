@@ -2,12 +2,12 @@
 
 import hashlib
 import io
+import os
 import shutil
+import subprocess
 import tarfile
 import urllib.request
 from pathlib import Path
-
-from locked import stage
 
 repo = "Rodzman/rails-url-shortener"
 revision = "aa178636bf98bbcd1f817c572bfd738d0283e20f"
@@ -42,12 +42,17 @@ with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         else:
             raise ValueError(member.name)
 
-stage(guest)
+subprocess.run([
+    os.environ.get("GRUBY", "gruby"), "gem", "install",
+    "-dir", guest / "locked", "-platform", "arm64-darwin",
+    "-bundler-sha256", "1f76de64e7c5b5260d5e144f3f709a4369286f9154af08b3199702639860bb3b",
+    guest / "url/Gemfile.lock",
+], check=True)
 shutil.copytree(
     "/usr/share/zoneinfo",
     guest / "usr/share/zoneinfo",
     ignore=shutil.ignore_patterns("localtime", "posix", "right"),
 )
-shutil.copytree("app/rails_support", guest / "rails_support")
+shutil.copytree(Path(__file__).parent / "rails_support", guest / "rails_support")
 shutil.copytree(Path(__file__).parent / "host", guest / "host")
 print(f"Staged {repo}@{revision}")

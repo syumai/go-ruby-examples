@@ -24,6 +24,13 @@ def check_binary(name, build, dest):
     program = "examples" if name == "libraries" else "server"
     shutil.copy2(build / program, dest / program)
     clean = {"cwd": dest, "env": {"PATH": "", "ADDR": "127.0.0.1:0"}, "text": True}
+    notices = subprocess.run(
+        [f"./{program}", "licenses", "-strict"], **clean, timeout=60,
+        check=True, stdout=subprocess.PIPE,
+    ).stdout
+    if "github.com/syumai/go-ruby (original code, MIT)" not in notices:
+        raise RuntimeError(f"{name}: missing go-ruby notice, update gruby")
+    print(name, "standalone licenses verified", flush=True)
     if program == "examples":
         subprocess.run(["./examples"], check=True, **clean)
         return
@@ -68,10 +75,17 @@ for name in sys.argv[1:] or examples:
             name,
             build,
             ignore=shutil.ignore_patterns(
-                ".local", "server", "examples", "databases", "__pycache__"
+                ".local", ".runtime", "server", "examples", "databases", "__pycache__"
             ),
         )
         env = dict(os.environ, GOPROXY="off", GOWORK="off", GRUBY_OFFLINE="1")
+        if name == "rails-url-shortener":
+            # Build inputs stay outside the isolated copy, like an installed CLI.
+            for sdk in [Path(name, ".runtime"), Path(".cache/locked-sdk")]:
+                cli = sdk / "current/go-ruby/bin/gruby"
+                if cli.is_file():
+                    env.setdefault("GRUBY", str(cli.resolve()))
+                    break
         print("Testing", name, flush=True)
         subprocess.run(["make", "build"], cwd=build, env=env, check=True)
         check_binary(name, build, Path(tmp, "standalone"))

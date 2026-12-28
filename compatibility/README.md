@@ -5,7 +5,7 @@ Gemfile.lock SHA-256, followed by the SHA-256 of the expected build plan. The [s
 WASI extensions in those lockfiles, including older projects without
 Bundler CHECKSUMS. Keep both files under review when updating dependencies.
 
-From go-ruby-examples with sibling ruby-wasm and go-ruby checkouts, use
+From go-ruby-examples with gruby installed and a sibling ruby-wasm checkout, use
 Python 3.12+, Node 22+, unzip and the SDK prerequisites. The build executes
 trusted third-party extconf.rb scripts and Makefiles on the host.
 

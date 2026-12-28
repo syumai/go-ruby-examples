@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/lib/pq v1.12.3
-	github.com/syumai/go-ruby v0.0.0
+	github.com/syumai/go-ruby v0.0.0-20261228164238-a0f43d57813d
 )
 
 require (
@@ -23,5 +23,3 @@ require (
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
-
-replace github.com/syumai/go-ruby => ../go-ruby

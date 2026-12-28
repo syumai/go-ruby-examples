@@ -4,20 +4,26 @@
 is an MIT-licensed API for creating short links, recording redirects and
 aggregating traffic.
 
-Build with Go 1.26+, GNU Make and a **lockfile-specific gruby** installed as
-`gruby-shortener`. This app needs 14 static features, including sqlite3 2.9.6
-and JSON 2.21.2. The standard interpreter has different versions.
-Set `GRUBY` to the absolute path of your matching executable if named differently.
+## Prepare the locked runtime
 
-To prepare this interpreter once, follow the [application-specific gruby build](https://github.com/syumai/go-ruby#build-an-application-specific-gruby).
-Use the absolute path to [url/Gemfile.lock](url/Gemfile.lock) as the
-`-lock` argument. Keep the generated Go module available to the compiler.
-With the output path from the linked instructions, install the command with
+This app needs 14 static features, including sqlite3 2.9.6 and JSON
+2.21.2. If you already have a matching `gruby-shortener` on PATH, skip
+to Build. Otherwise, prepare the [ruby-wasm SDK](https://github.com/syumai/ruby-wasm)
+with `make wasm` and run the following from this directory. Use Go 1.26+,
+GNU Make, Bash, Python 3.12+ and a host Ruby with YAML matching the SDK.
+Set `GRUBY_BASERUBY` if your default Ruby is too old. Only run trusted
+native builds because gem build scripts execute on the host.
 
 ```sh
-mkdir -p "$HOME/.local/bin"
-install -m 755 /tmp/ruby-app/current/go-ruby/bin/gruby "$HOME/.local/bin/gruby-shortener"
+go install github.com/syumai/go-ruby/cmd/gruby@latest
+make runtime RUBY_WASM=/absolute/path/to/ruby-wasm
 ```
+
+The [build script](native.sh) reads [Gemfile.lock](url/Gemfile.lock)
+and fetches the Go module matching the installed gruby. Keep `.runtime/`
+for subsequent builds and tests. Set `REBUILD_NATIVE=1` to regenerate the
+native code after SDK changes. To use an existing matching command elsewhere,
+set `GRUBY` to its absolute path.
 
 ## Build
 
@@ -45,7 +51,7 @@ Use `mkdir -p data && ./server -data-dir "$PWD/data"` for persistent storage.
 
 ## Test
 
-After building, run `make test` with Python 3.10+ and gruby-shortener.
+After building, run `make test` with Python 3.10+ and the same locked runtime.
 This checks the native features, runs the four upstream test files and
 exercises the standalone HTTP API across a restart. The original Gemfile
 and Gemfile.lock are verified before and after testing. The [source](url/)
@@ -101,8 +107,8 @@ with a SQL query. The test prints all 13 versions.
 
 Three native dependencies remain unsupported here. io-console needs terminal
 support, nio4r relies on libev, and Nokogiri requires additional parser
-libraries. This application uses the existing HTML adapter and does not
-exercise a full Nokogiri DOM. Puma is built without SSL.
+libraries. The boot script loads gruby’s built-in Nokogiri adapter before Bundler
+adds the locked Darwin gem to the load path. Only read-only parsing is supported. Puma is built without SSL.
 
 Go serves HTTP. The host skips Puma and debugger auto-loading, disables
 Bootsnap caching and connection reaping, and uses lazy loading in production

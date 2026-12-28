@@ -2,18 +2,17 @@
 
 ## Build
 
-Use Go 1.26+, GNU Make and [gruby](https://github.com/syumai/go-ruby#build-a-standalone-binary)
-with `gem install` and `build` support. Run here.
+Use Go 1.26+ and run these commands here.
 
 ```sh
-make build
+go install github.com/syumai/go-ruby/cmd/gruby@latest
+gruby build -o examples main.rb
 ```
 
 gruby downloads the versions in [gems.txt](gems.txt), checks their SHA-256
 digests and compiles the application, dependencies and CRuby into `./examples`.
-Rebuild after source changes. Once the Go and gem caches are populated,
-`GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Keep data outside
-the temporary `.local/` directory. Run `make clean` to remove build outputs.
+GNU Make users can also run `make build`. Rebuild after source changes. Once the Go and gem caches are populated,
+`GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Run `make clean` to remove build outputs.
 
 ## Run
 
@@ -22,7 +21,8 @@ the temporary `.local/` directory. Run `make clean` to remove build outputs.
 ./examples storage.rb
 ```
 
-The first command runs all seven scripts. The second selects one.
+The first command runs all seven [scripts](lib/). The second selects one.
+During development, run `gruby run main.rb storage.rb` directly.
 Copy just `examples` to a compatible machine. It embeds CRuby, Ruby files
 and gems. `make run FILE=storage.rb` runs the existing executable.
 
