@@ -8,5 +8,6 @@ echo "6b17580f7a84903b5c76a97bb926098cfeb012fd6189a0481f417df6d944d93f  $file" |
 tar -xzf "$file" -C "$root" --strip-components=1 nio4r-2.7.5/spec
 bash compatibility/rspec.sh
 cp -R .cache/compat/rspec "$root/"
+cp app/rails_support/cooperative.rb "$root/"
 cp compatibility/nio-spec.rb "$root/"
 "${GRUBY:-gruby}" -root "$root" -e 'load "/nio-spec.rb"'

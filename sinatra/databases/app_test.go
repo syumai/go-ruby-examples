@@ -67,9 +67,7 @@ func TestSinatraDatabases(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	env := []string{"GRUBY_NATIVE_BCRYPT=" + os.Getenv("GRUBY_NATIVE_BCRYPT")}
-	t.Log(env[0])
-	handler, err := rack.New(ctx, ruby.Config{FS: app, LoadPaths: paths, Databases: dbs, Env: env}, "config.ru")
+	handler, err := rack.New(ctx, ruby.Config{FS: app, LoadPaths: paths, Databases: dbs}, "config.ru")
 	if err != nil {
 		t.Fatal(err)
 	}

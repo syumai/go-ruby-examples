@@ -150,11 +150,11 @@ checks SHA-256 before unpacking Ruby sources and data.
 
 ### Results on Apple M2 Pro
 
-The [go-ruby build](https://github.com/syumai/go-ruby/commit/e4e2b4c) passed four
-HTTP app tests, a Rails restart test and seven library scripts. Across 21 upstream groups,
-5,432 invocations reported 26,783 assertions, zero failures, zero errors and
-15 omissions or skips. The eight Rails groups accounted for 3,444 runs,
-9,653 assertions and 0 skips.
+The [selected upstream suites](results/README.md) recorded 5,583 tests
+and 27,029 assertions across 22 groups, with 18 skips or omissions and no
+failures or errors. The nine Rails groups accounted for 3,493 runs,
+9,745 assertions and zero skips. The [separate RSpec checks](compatibility/README.md#upstream-gem-suites)
+covered 39 bcrypt examples and 62 nio4r examples.
 
 The warm GET measurements below used [the previous build](https://github.com/syumai/go-ruby/commit/995278b)
 with guest storage in memory.
@@ -179,14 +179,19 @@ Set VM on a fresh receiver and captures their output. This preserves the
 assertions but cannot reproduce subprocess isolation.
 
 The sqlite3 gem tests cover encoding, backups, collation, prepared statements,
-aggregate functions and result sets. Upstream skips five oversized-string
-tests on 32-bit targets, three GC compaction cases and two fork-dependent
+aggregate functions, result sets, access modes, PRAGMAs and resource cleanup.
+Upstream skips five oversized-string tests on 32-bit targets, six GC
+compaction cases and two fork-dependent
 checks. The thread adapter runs cooperatively. These tests do not establish
-parallel access or cross-process locking semantics.
+parallel access or cross-process locking semantics. The broader database
+suite still needs transaction locking across connections, dynamic extension
+loading and subprocess support for fault injection.
 
-See [Rails verification](rails/README.md#test) for the seven Rails component
-selections and their compatibility helpers. The Rails suite uses unchanged
-upstream assertions. It does not cover the entire Rails repository.
+The [Rails runner](app/rails_suites.rb) includes Active Model secure password
+tests using the embedded bcrypt extension. Each Active Model Railtie test
+runs in its own gruby process. The harness handles isolation because WASI
+cannot spawn Ruby. It checks that each selected method runs once and makes
+assertions. Coverage is partial across seven Rails components.
 
 ## Native extension compatibility
 
@@ -197,8 +202,9 @@ See the [test scope](compatibility/README.md) and [recorded results](results/nat
 ## Sinatra with two SQL databases
 
 Run `make database-test` for the [HTTP integration test](sinatra/databases/README.md)
-with disposable PostgreSQL and MySQL containers. Use `make database-native-test`
-to run it with native bcrypt. See the [test results](results/database-extensions.txt).
+with disposable PostgreSQL and MySQL containers. Standard gruby includes
+native bcrypt. Use `make database-native-test` to rebuild it from the locked
+gem with the SDK. See the [test results](results/database-extensions.txt).
 
 ## Export notices
 

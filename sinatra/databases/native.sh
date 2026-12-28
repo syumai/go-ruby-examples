@@ -11,5 +11,5 @@ flags=()
 while IFS= read -r flag; do
   flags+=("${flag//\'/}")
 done < <(cd "$module" && sh flags.sh)
-export CGO_ENABLED=0 GRUBY_NATIVE_BCRYPT=1
+export CGO_ENABLED=0
 bash sinatra/databases/test.sh go test -modfile=.cache/databases.mod "${flags[@]}" -count=1 -v ./sinatra/databases

@@ -10,8 +10,9 @@ when 'sqlite3'
   $LOAD_PATH.unshift('/tests/sqlite3-ruby/test')
   require 'helper'
   Minitest::Assertions.diff = nil
-  %w[backup collation encoding integration_aggregate integration_open_close
-     integration_resultset integration_statement result_set statement statement_execute].map do |file|
+  %w[backup collation database_flags database_readonly database_readwrite
+     encoding integration integration_aggregate integration_open_close
+     integration_resultset integration_statement pragmas resource_cleanup result_set statement statement_execute].map do |file|
     "/tests/sqlite3-ruby/test/test_#{file}.rb"
   end
 when 'sinatra'

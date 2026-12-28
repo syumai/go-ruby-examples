@@ -12,6 +12,7 @@ require "minitest"
 Minitest::Assertions.diff = nil # No external diff executable on WASI.
 component = ARGV.shift
 source = component == "activerecord_sqlite" ? "activerecord" : component
+source = "activemodel" if component == "activemodel_railtie"
 tests = "/tests/rails/#{source}/test"
 $LOAD_PATH.unshift(tests)
 require "cooperative" unless component == "activesupport"
@@ -23,7 +24,17 @@ when "activesupport"
   core.map { |name| "#{tests}/#{name}_test.rb" } +
     Dir["#{tests}/core_ext/{array/*,integer_ext,enumerable,hash_ext,bigdecimal,duration,erb_util}_test.rb"]
 when "activemodel"
-  Dir["#{tests}/cases/{*,validations/*}_test.rb"].reject { |f| f.match?(/password|railtie/) }
+  Dir["#{tests}/cases/{*,validations/*}_test.rb"] - ["#{tests}/cases/railtie_test.rb"]
+when "activemodel_railtie"
+  # suites.py starts a fresh gruby for each method. Avoid a nested fork.
+  method = ARGV.fetch(0)
+  ARGV.replace(["--name", method])
+  require "active_support/testing/isolation"
+  ActiveSupport::Testing::Isolation.singleton_class.send(:remove_method, :included)
+  require "cases/railtie_test"
+  raise "Unknown isolated test" unless RailtieTest.method_defined?(method)
+  ActiveSupport::Testing::Isolation.send(:remove_method, :run)
+  ["#{tests}/cases/railtie_test.rb"]
 when "actionpack"
   Dir["#{tests}/journey/**/*_test.rb"] +
     %w[request response cookies].map { |n| "#{tests}/dispatch/#{n}_test.rb" }

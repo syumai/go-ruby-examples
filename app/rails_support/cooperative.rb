@@ -12,6 +12,7 @@ module GoCooperative
     end
 
     def alive? = @fiber.alive?
+    def status = alive? ? "sleep" : false
     def join(timeout = nil)
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout if timeout
       while alive?

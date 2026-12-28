@@ -27,7 +27,8 @@ Use `./server -addr 127.0.0.1:9293` for a different port. Stop with Ctrl-C.
 Use `./server licenses` to print embedded notices.
 
 The offline profile uses in-memory SQLite. It exercises HTML and XML
-parsing, a pipe selector, bcrypt, HMAC and transaction rollback. Try
+parsing, a pipe selector, bcrypt, HMAC and transaction rollback. The app
+checks that gruby loaded bcrypt 3.1.22 and its compiled bcrypt_ext. Try
 
 ```sh
 curl --data-urlencode 'html=<main><p class="note">Hello</p></main>' \

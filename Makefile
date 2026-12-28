@@ -54,7 +54,10 @@ database-test: prepare
 database-native-test: prepare
 	bash sinatra/databases/native.sh
 
-.PHONY: bcrypt-spec nio-spec
+.PHONY: bcrypt-spec nio-spec bcrypt-release-spec
+bcrypt-release-spec: gruby
+	bash compatibility/bcrypt-release-spec.sh
+
 bcrypt-spec:
 	bash compatibility/bcrypt-spec.sh
 nio-spec: gruby

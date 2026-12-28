@@ -30,6 +30,9 @@ end-to-end Rails app running under Go, see [URL Shortener](../rails-url-shortene
 
 ## Upstream gem suites
 
+Run `make bcrypt-release-spec` with standard gruby to run the three upstream
+RSpec files from bcrypt 3.1.22 against the embedded C extension.
+
 Run `make bcrypt-spec` after building the rails/rails profile. It runs the
 three upstream RSpec files against the exact bcrypt Git revision selected by
 Rails. The calibration example measures elapsed time. Run it separately from
@@ -37,5 +40,6 @@ parallel SDK builds.
 
 Run `make nio-spec` for the nio4r 2.7.5 ByteBuffer and Selector examples
 supported by the Go guest. The [filter](nio-spec.rb) excludes TCP buffer
-I/O and the two cases requiring another thread. This harness disables
+I/O. Wakeup and peer closure run on cooperative Fibers without OS threads.
+This harness disables
 RSpec status-file locking because the guest does not provide flock.

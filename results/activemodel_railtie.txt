@@ -1,0 +1,54 @@
+Loaded suite activemodel_railtie: 1 files
+Run options: --name test_secure_password_min_cost_is_false_in_the_development_environment --seed 14135
+
+# Running:
+
+.
+
+Finished in 8.830854s, 0.1132 runs/s, 0.1132 assertions/s.
+
+1 runs, 1 assertions, 0 failures, 0 errors, 0 skips
+
+Loaded suite activemodel_railtie: 1 files
+Run options: --name test_secure_password_min_cost_is_true_in_the_test_environment --seed 33224
+
+# Running:
+
+.
+
+Finished in 4.817966s, 0.2076 runs/s, 0.2076 assertions/s.
+
+1 runs, 1 assertions, 0 failures, 0 errors, 0 skips
+
+Loaded suite activemodel_railtie: 1 files
+Run options: --name test_i18n_customize_full_message_defaults_to_false --seed 40933
+
+# Running:
+
+.
+
+Finished in 6.635146s, 0.1507 runs/s, 0.1507 assertions/s.
+
+1 runs, 1 assertions, 0 failures, 0 errors, 0 skips
+
+Loaded suite activemodel_railtie: 1 files
+Run options: --name test_i18n_customize_full_message_can_be_disabled --seed 12099
+
+# Running:
+
+.
+
+Finished in 3.331065s, 0.3002 runs/s, 0.3002 assertions/s.
+
+1 runs, 1 assertions, 0 failures, 0 errors, 0 skips
+
+Loaded suite activemodel_railtie: 1 files
+Run options: --name test_i18n_customize_full_message_can_be_enabled --seed 32131
+
+# Running:
+
+.
+
+Finished in 3.814781s, 0.2621 runs/s, 0.2621 assertions/s.
+
+1 runs, 1 assertions, 0 failures, 0 errors, 0 skips

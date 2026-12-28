@@ -11,9 +11,7 @@ require "nio"
 require "bcrypt"
 require "openssl"
 
-if ENV["GRUBY_NATIVE_BCRYPT"] == "1"
-  raise "expected native bcrypt" unless GRUBY_NATIVE_GEMS.fetch("bcrypt") == "3.1.22" && $LOADED_FEATURES.include?("bcrypt_ext.so")
-end
+raise "expected native bcrypt" unless GRUBY_NATIVE_GEMS.fetch("bcrypt") == "3.1.22" && $LOADED_FEATURES.include?("bcrypt_ext.so")
 
 class Records < Sinatra::Base
   set :environment, :test

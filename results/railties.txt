@@ -1,10 +1,10 @@
 Loaded suite railties: 6 files
-Run options: --seed 22129
+Run options: --seed 8205
 
 # Running:
 
 .................................................................
 
-Finished in 0.901808s, 72.0774 runs/s, 425.8111 assertions/s.
+Finished in 1.070629s, 60.7120 runs/s, 353.9976 assertions/s.
 
-65 runs, 384 assertions, 0 failures, 0 errors, 0 skips
+65 runs, 379 assertions, 0 failures, 0 errors, 0 skips
