@@ -96,7 +96,15 @@ def request(addr, method, path, status, body=None):
 with tempfile.TemporaryDirectory() as store:
     for attempt in range(2):
         with subprocess.Popen(
-            [str(Path(__file__).resolve().with_name("run"))],
+            [
+                str(
+                    Path(__file__)
+                    .resolve()
+                    .with_name(
+                        "server" if os.environ.get("OFFLINE_EXAMPLE") else "dev-run"
+                    )
+                )
+            ],
             env=dict(
                 os.environ,
                 GRUBY=gruby,

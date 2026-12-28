@@ -4,27 +4,20 @@
 is an MIT-licensed API for creating short links, recording redirects and
 aggregating traffic.
 
-Use GNU Make, tar, gzip and a **lockfile-specific gruby** installed as
+Build with Go 1.26+, GNU Make and a **lockfile-specific gruby** installed as
 `gruby-shortener`. This app needs 14 static features, including sqlite3 2.9.6
 and JSON 2.21.2. The standard interpreter has different versions.
 Set `GRUBY` to the absolute path of your matching executable if named differently.
 
 To prepare this interpreter once, follow the [application-specific gruby build](https://github.com/syumai/go-ruby#build-an-application-specific-gruby).
-The exact lockfile is inside this example. Extract it from this directory with
-
-```sh
-tar -xOzf guest.tar.gz .cache/oss-guest/url/Gemfile.lock > /tmp/shortener.lock
-```
-
-Use that file as the `-lock` argument. For the linked instructions' output
-directory, install the result with
+Use the absolute path to [url/Gemfile.lock](url/Gemfile.lock) as the
+`-lock` argument. Keep the generated Go module available to the compiler.
+With the output path from the linked instructions, install the command with
 
 ```sh
 mkdir -p "$HOME/.local/bin"
 install -m 755 /tmp/ruby-app/current/go-ruby/bin/gruby "$HOME/.local/bin/gruby-shortener"
 ```
-
-Once installed on PATH, the following steps work offline in this directory.
 
 ## Build
 
@@ -32,38 +25,32 @@ Once installed on PATH, the following steps work offline in this directory.
 make build
 ```
 
-This prepares a fresh `.local/` tree from the application and the bundled
-Ruby dependencies in `guest.tar.gz`. Repeat after editing the source.
-Keep persistent data outside `.local/`. Use `make clean` to remove it.
+gruby verifies and installs the Ruby files from the frozen bundle and
+compiles `./server`. The initial build downloads gems and Go dependencies.
+Once cached, use `GRUBY_OFFLINE=1 GOPROXY=off make build`.
 
 ## Run
 
 ```sh
-make run
+./server
 ```
 
-The launcher starts `gruby serve` at http://127.0.0.1:9292. Use
-`make run ADDR=127.0.0.1:9293` for another port. Stop with Ctrl-C.
+Copy just `server` to another directory or machine with the same OS and
+architecture. No gruby, Go, Ruby, gems or source tree are needed at runtime.
+`make run` starts the existing binary. The default URL is http://127.0.0.1:9292.
+Use `./server -addr 127.0.0.1:9293` for a different port. Stop with Ctrl-C.
+Use `./server licenses` to print embedded notices.
 
-For persistent storage use `mkdir -p data && make run DATA_DIR="$PWD/data"`.
+Use `mkdir -p data && ./server -data-dir "$PWD/data"` for persistent storage.
 
 ## Test
 
-After building, run the HTTP tests with Python 3.10+ (standard library).
-
-```sh
-make test
-```
-
-The test loads the native features, runs the four upstream test files
-and checks the production HTTP API across a restart.
-
-The guest archive contains the upstream source and tests, with encrypted
-credentials omitted. The original Gemfile and Gemfile.lock are verified
-before and after the run. The offline profile excludes development and
-test groups from Bundler activation (70 specs), omits Brakeman and
-bundler-audit, and keeps the Ruby sources needed to test native features.
-Only UTC timezone data is included.
+After building, run `make test` with Python 3.10+ and gruby-shortener.
+This checks the native features, runs the four upstream test files and
+exercises the standalone HTTP API across a restart. The original Gemfile
+and Gemfile.lock are verified before and after testing. The [source](url/)
+includes the upstream application and tests. Deployment tools and encrypted
+credentials are omitted. Only UTC timezone data is included.
 
 ## Try the API
 
@@ -86,8 +73,9 @@ preserve the visitor hashing salt across restarts.
 ## Frozen upstream bundle
 
 Both test and production boot use the original Gemfile and Gemfile.lock.
-[Preparation](locked.py) reads CHECKSUMS and verifies all 87 selected
-dependency archives, plus the separately pinned Bundler 4.0.9 archive.
+The standalone build reads CHECKSUMS and verifies 85 gems including
+Bundler 4.0.9. It excludes Brakeman, bundler-audit and rubocop-rails-omakase.
+Bundler activates 70 specs with development and test groups disabled.
 The guest uses an isolated RubyGems repository. Its [boot code](host/boot.rb)
 sets BUNDLE_FROZEN, checks every selected dependency against the parsed
 lockfile and checks the active Ruby versions of Rails 8.1.3.1, Rack 3.2.7,

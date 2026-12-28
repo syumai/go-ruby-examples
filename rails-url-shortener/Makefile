@@ -1,24 +1,31 @@
 GRUBY ?= gruby-shortener
 export GRUBY
-ADDR ?= 127.0.0.1:9292
-export ADDR DATA_DIR
+export GRUBY_VM_PACKAGE := p14
+GUEST := .local/.cache/oss-guest
+BUNDLER_SHA := 1f76de64e7c5b5260d5e144f3f709a4369286f9154af08b3199702639860bb3b
 
 .PHONY: build run test clean
-build: clean
-	@"$$GRUBY" serve -h >/dev/null 2>&1 || { echo 'Install the locked gruby with serve support (see README)'; exit 1; }
+build:
 	@"$$GRUBY" -e 'abort "Expected the shortener runtime" unless GRUBY_NATIVE_GEMS["sqlite3"] == "2.9.6" && GRUBY_NATIVE_GEMS["json"] == "2.21.2"'
-	mkdir -p .local/results
-	tar -xzf guest.tar.gz -C .local
-	cp -R host .local/.cache/oss-guest/
-	(echo 'ENV["BUNDLE_WITHOUT"] = "development:test"'; cat host/boot.rb) >.local/.cache/oss-guest/host/boot.rb
-	touch .local/ready
+	@if test -d .local; then rm -r .local; fi
+	mkdir -p .local/results $(GUEST)/usr/share
+	cp -R url host rails_support LICENSE $(GUEST)/
+	cp -R zoneinfo $(GUEST)/usr/share/
+	(echo 'ENV["BUNDLE_WITHOUT"] = "development:test"'; cat host/boot.rb) >$(GUEST)/host/boot.rb
+	"$$GRUBY" gem install -dir $(GUEST)/locked -platform arm64-darwin \
+	  -exclude brakeman,bundler-audit,rubocop-rails-omakase -bundler-sha256 $(BUNDLER_SHA) url/Gemfile.lock
+	cp LICENSE.net-http-persistent $(GUEST)/locked/gems/bundler-4.0.9/lib/bundler/vendor/net-http-persistent/LICENSE
+	cp LICENSE.minitest $$(echo $(GUEST)/locked/gems/minitest-*)/LICENSE
+	"$$GRUBY" rack build -root $(GUEST) -o server -env RAILS_ENV=production \
+	  -env RACK_ENV=production -env SECRET_KEY_BASE -I /locked/gems/rack-3.2.7/lib \
+	  -I /locked/gems/json-2.21.2/lib /host/config.ru
 
 run:
-	@exec ./run
+	@exec ./server
 
 test:
-	@test -f .local/ready || { echo 'Run make build first'; exit 1; }
 	cd .local && OFFLINE_EXAMPLE=1 python3 ../verify.py
 
 clean:
 	@if test -d .local; then rm -r .local; fi
+	@if test -f server; then rm server; fi

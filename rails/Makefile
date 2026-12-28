@@ -1,21 +1,28 @@
 GRUBY ?= gruby
 export GRUBY
-ADDR ?= 127.0.0.1:9292
-export ADDR DATA_DIR
 
 .PHONY: build run test clean
-build: clean
-	@"$$GRUBY" serve -h >/dev/null 2>&1 || { echo 'Install gruby with serve support'; exit 1; }
-	mkdir -p .local/app/rails
-	tar -xzf guest.tar.gz -C .local
-	cp -R config.ru Gemfile app config db log tmp .local/app/rails/
-	touch .local/ready
-
-clean:
+build:
 	@if test -d .local; then rm -r .local; fi
+	mkdir -p .local/app/rails
+	cp LICENSE .local/app/
+	"$$GRUBY" gem install -dir .local/app/vendor gems.txt
+	cp -R config.ru Gemfile app config db log tmp .local/app/rails/
+	cp -R rails_gems rails_support .local/app/
+	mkdir -p .local/app/rails_gems/gems/rails-8.1.4.1
+	cp .local/app/vendor/rails-8.1.4.1/MIT-LICENSE .local/app/rails_gems/gems/rails-8.1.4.1/LICENSE
+	cp LICENSE.minitest $$(echo .local/app/vendor/minitest-*)/LICENSE
+	"$$GRUBY" rack build -root .local/app -o server \
+	  -I /rails_support -I '/vendor/*/lib' -env APP_ENV=production -env RACK_ENV=production \
+	  -I '/vendor/concurrent-ruby-*/lib/concurrent-ruby' -env RAILS_ENV=production \
+	  -env SECRET_KEY_BASE -env GEM_PATH=/rails_gems:/usr/local/lib/ruby/gems/4.1.0 /rails/config.ru
 
 run:
-	@exec ./run
+	@exec ./server
 
 test:
 	python3 test.py
+
+clean:
+	@if test -d .local; then rm -r .local; fi
+	@if test -f server; then rm server; fi

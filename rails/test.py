@@ -9,7 +9,7 @@ from contextlib import contextmanager
 @contextmanager
 def server(**env):
     with subprocess.Popen(
-        ["./run"],
+        ["./server"],
         env=dict(os.environ, ADDR="127.0.0.1:0", **env),
         stdout=subprocess.PIPE,
         text=True,

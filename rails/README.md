@@ -1,27 +1,31 @@
 # Rails 8.1.4.1 on CRuby 4.1.0
 
-Use an installed [gruby](https://github.com/syumai/go-ruby#gruby) with
-`gruby serve` support, GNU Make, tar and gzip. Copy this directory anywhere.
-All commands below run here, offline. No Go toolchain or system Ruby is required.
-
 ## Build
+
+Use Go 1.26+, GNU Make and [gruby](https://github.com/syumai/go-ruby#build-a-standalone-binary)
+with `gem install` and `rack build` support. Run here.
 
 ```sh
 make build
 ```
 
-This prepares a fresh `.local/` tree from the application and the bundled
-Ruby dependencies in `guest.tar.gz`. Repeat after editing the source.
-Keep persistent data outside `.local/`. Use `make clean` to remove it.
+gruby downloads the versions in [gems.txt](gems.txt), checks their SHA-256
+digests and compiles the application, dependencies and CRuby into `./server`.
+Rebuild after source changes. Once the Go and gem caches are populated,
+`GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Keep data outside
+the temporary `.local/` directory. Run `make clean` to remove build outputs.
 
 ## Run
 
 ```sh
-make run
+./server
 ```
 
-The launcher starts `gruby serve` at http://127.0.0.1:9292. Use
-`make run ADDR=127.0.0.1:9293` for another port. Stop with Ctrl-C.
+Copy just `server` to another directory or machine with the same OS and
+architecture. No gruby, Go, Ruby, gems or source tree are needed at runtime.
+`make run` starts the existing binary. The default URL is http://127.0.0.1:9292.
+Use `./server -addr 127.0.0.1:9293` for a different port. Stop with Ctrl-C.
+Use `./server licenses` to print embedded notices.
 
 From another shell, try an ERB view, two visits in one cookie session and
 a write followed by a read through Active Record.
@@ -54,7 +58,7 @@ mounts it read-write at /data and sets RAILS_DATABASE to
 ```sh
 mkdir -p -m 700 "$HOME/.local/share/gruby-store"
 export SECRET_KEY_BASE="$(openssl rand -hex 64)"
-make run DATA_DIR="$HOME/.local/share/gruby-store"
+./server -data-dir "$HOME/.local/share/gruby-store"
 ```
 
 To restart, repeat just the last command in the same shell. Reusing the
@@ -78,7 +82,7 @@ make test
 ## Scope
 
 `make test` covers JSON, ERB, sessions, product CRUD and persistence across
-two gruby processes. The vendor tree contains a fixed set of gems and
+two server processes. The vendor tree contains a fixed set of gems and
 minimal Bundler and Rails specifications. The HTML adapters implement a
 subset of Nokogiri and Rails sanitization. Use trusted local inputs. Native
 threads, arbitrary dynamic extensions and sockets are unavailable.

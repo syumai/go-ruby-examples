@@ -5,22 +5,21 @@ and [the notices for the exact Go runtime](https://github.com/syumai/go-ruby/blo
 you built, including the embedded CRuby and native components. Include all
 applicable dependency notices in your release materials.
 
-## Offline example archives
+## Standalone builds
 
-Examples use an installed gruby executable. If you redistribute it, include
-its notices and those of the linked drivers. Use `gruby licenses` with the
-actual executable. The shortener needs its own application-specific build.
-guest.tar.gz includes Ruby files, data and third-party notices. Keep
-LICENSE.minitest where present. The libraries archive also contains
-the original colorize 1.1.0 gem in sources/ and its GPL in the vendor tree.
-The shortener offline archive omits Brakeman and bundler-audit. Their names
-remain in the unmodified upstream Gemfile and lockfile. The full developer
-installation described below is separate.
+The generated server or CLI contains the application and its installed
+dependencies. Run `./server licenses` or `./examples licenses` to export their
+notices. Inspect REVIEW entries and verify source availability obligations
+before shipping. The libraries example uses colorize 1.1.0. Keep its
+original source gem from the download cache and address GPL requirements.
+The standalone shortener excludes Brakeman, bundler-audit and rubocop-rails-omakase.
+Their names remain in the original lockfile. The full developer installation
+below is separate.
 
 ## What leaves the build machine
 
-* The standard server opens app/ at runtime. The URL shortener opens
-  .cache/oss-guest separately. Sending an executable, container or archive
+* The root-level development server opens app/ at runtime. The full
+  URL shortener development workflow uses .cache/oss-guest separately. Sending an executable, container or archive
   with those trees can distribute additional software. Review the actual
   contents of each layer, including application code, RubyGems, zoneinfo,
   examples and test data. The gem staging scripts select code and data and

@@ -1,10 +1,11 @@
-"""Exercise each standalone example outside its checkout, with an empty module cache."""
+"""Build isolated examples and smoke-test just the executable with no PATH."""
 
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from http.client import HTTPConnection
 from pathlib import Path
 
 examples = [
@@ -16,22 +17,58 @@ examples = [
     "libraries",
     "rails-url-shortener",
 ]
+
+
+def check_binary(name, build, dest):
+    dest.mkdir()
+    program = "examples" if name == "libraries" else "server"
+    shutil.copy2(build / program, dest / program)
+    clean = {"cwd": dest, "env": {"PATH": "", "ADDR": "127.0.0.1:0"}, "text": True}
+    if program == "examples":
+        subprocess.run(["./examples"], check=True, **clean)
+        return
+    with subprocess.Popen(["./server"], stdout=subprocess.PIPE, **clean) as server:
+        try:
+            addr = server.stdout.readline().strip()
+            if not addr:
+                raise RuntimeError("no listening address")
+            client = HTTPConnection(addr, timeout=45)
+            if name == "sinatra/databases":
+                client.request("GET", "/notes/43")
+                expected = 404
+            else:
+                client.request(
+                    "GET", "/up" if name == "rails-url-shortener" else "/?name=Ruby"
+                )
+                expected = 200
+            response = client.getresponse()
+            data = response.read()
+            if response.status != expected or (
+                name in ("rails", "rack", "roda", "sinatra")
+                and b"Hello, Ruby!" not in data
+            ):
+                raise RuntimeError((response.status, data[:200]))
+            print(name, "standalone HTTP", response.status, flush=True)
+            client.close()
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+
+
 for name in sys.argv[1:] or examples:
     if name not in examples:
         raise ValueError(name)
     with tempfile.TemporaryDirectory() as tmp:
-        dest = Path(tmp, "example")
+        build = Path(tmp, "example")
         shutil.copytree(
             name,
-            dest,
-            ignore=shutil.ignore_patterns(".local", "databases", "__pycache__"),
+            build,
+            ignore=shutil.ignore_patterns(
+                ".local", "server", "examples", "databases", "__pycache__"
+            ),
         )
-        env = dict(
-            os.environ,
-            GOMODCACHE=str(Path(tmp, "modules")),
-            GOPROXY="off",
-            GOWORK="off",
-        )
-        print(f"Testing {name}", flush=True)
-        for target in ("build", "test"):
-            subprocess.run(["make", target], cwd=dest, env=env, check=True)
+        env = dict(os.environ, GOPROXY="off", GOWORK="off", GRUBY_OFFLINE="1")
+        print("Testing", name, flush=True)
+        subprocess.run(["make", "build"], cwd=build, env=env, check=True)
+        check_binary(name, build, Path(tmp, "standalone"))
+        subprocess.run(["make", "test"], cwd=build, env=env, check=True)

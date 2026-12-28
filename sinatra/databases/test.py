@@ -10,7 +10,12 @@ from urllib.parse import urlencode
 @contextmanager
 def server(**env):
     with subprocess.Popen(
-        ["./run"],
+        ["./server"]
+        + (
+            ["-env", "GRUBY_LOCAL=0", "-db", "pg=GRUBY_PG", "-db", "mysql2=GRUBY_MYSQL"]
+            if remote
+            else []
+        ),
         env=dict(os.environ, ADDR="127.0.0.1:0", **env),
         stdout=subprocess.PIPE,
         text=True,
@@ -36,7 +41,7 @@ def request(client, method, path, status=200, body=None, headers=None):
 
 
 remote = "--integration" in sys.argv
-with server(INTEGRATION="1" if remote else "0") as client:
+with server() as client:
     text = "Ruby's 日本語 café & <tea>"
     body = urlencode(
         {

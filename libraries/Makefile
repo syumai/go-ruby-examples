@@ -1,23 +1,23 @@
 GRUBY ?= gruby
-export GRUBY
-export FILE
+export GRUBY FILE
 
 .PHONY: build run test clean
-build: clean
-	@"$$GRUBY" -h >/dev/null 2>&1 || { echo 'Install gruby'; exit 1; }
+build:
+	@if test -d .local; then rm -r .local; fi
 	mkdir -p .local/app/libraries
-	tar -xzf guest.tar.gz -C .local
-	cp -R *.rb .local/app/libraries/
-	touch .local/ready
+	cp LICENSE .local/app/
+	"$$GRUBY" gem install -dir .local/app/vendor gems.txt
+	cp *.rb .local/app/libraries/
+	cp launcher/main.rb .local/app/
+	cp LICENSE.minitest $$(echo .local/app/vendor/minitest-*)/LICENSE
+	"$$GRUBY" build -root .local/app -o examples main.rb
+
+run:
+	@exec ./examples $${FILE:+"$$FILE"}
+
+test:
+	./examples
 
 clean:
 	@if test -d .local; then rm -r .local; fi
-
-run test:
-	@test -f .local/ready || { echo 'Run make build first'; exit 1; }
-	@set -eu; \
-	if test -n "$$FILE"; then set -- "$$FILE"; else set -- *.rb; fi; \
-	for file do \
-		test -f ".local/app/libraries/$$file"; echo "$$file"; \
-		"$$GRUBY" -root .local/app -e "require '/setup'; require 'rubygems'; load ARGV.shift" "/libraries/$$file"; \
-	done
+	@if test -f examples; then rm examples; fi

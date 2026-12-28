@@ -1,5 +1,0 @@
-#!/bin/sh
-set -eu
-test -f .local/ready || { echo 'Run make build first' >&2; exit 1; }
-exec "${GRUBY:-gruby}" serve -root .local/app -addr "${ADDR:-127.0.0.1:9292}" \
-  -env APP_ENV=production -env RACK_ENV=production "$@" -I '/vendor/*/lib' /rack/config.ru

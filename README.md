@@ -14,35 +14,35 @@ separate directory and a standard Rack entry point.
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
 | Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | ERB, encrypted sessions and Active Record with SQLite3 |
 
-## Run one example offline
+## Build one example
 
-Use an installed [gruby](https://github.com/syumai/go-ruby#gruby) with
-`gruby serve` support, GNU Make, tar and gzip. Copy any example directory and run the commands inside it.
-These steps work offline. No Go toolchain or system Ruby is required.
-
-The [URL shortener](rails-url-shortener/) requires a separately installed
-gruby built for its upstream Gemfile.lock.
-
-### Build
+Copy any example directory and work inside it. Install Go 1.26+, GNU Make
+and [gruby](https://github.com/syumai/go-ruby#build-a-standalone-binary).
+The URL shortener uses the [lockfile-specific build](rails-url-shortener/).
+No system Ruby is needed.
 
 ```sh
 make build
 ```
 
-This unpacks Ruby dependencies and stages the application in `.local/`.
-Repeat after editing an example. Each example uses the installed interpreter.
+This runs `gruby gem install` with checked hashes, then `gruby rack build`.
+The first build can download gems and Go dependencies. Set
+`GRUBY_OFFLINE=1 GOPROXY=off` to require cached inputs.
 
-### Run
+## Run
 
 ```sh
-make run
+./server
 ```
+
+The executable includes the app, gems and CRuby. You can move it by itself
+to a compatible machine. `make run` starts it without rebuilding.
 
 * [Rack](rack/), [Roda](roda/), [Sinatra](sinatra/) and [Rails](rails/)
   serve HTTP at http://127.0.0.1:9292.
 * [Sinatra databases](sinatra/databases/) uses embedded SQLite. The optional
   `make integration` target exercises PostgreSQL and MySQL through Docker.
-* [Libraries](libraries/) runs seven scripts. Pick one with `make run FILE=storage.rb`.
+* [Libraries](libraries/) builds a CLI named `examples`. Run `./examples storage.rb` to select one script.
 * [Rails URL Shortener](rails-url-shortener/) includes the upstream app,
   tests and frozen lockfile.
 
@@ -54,9 +54,9 @@ requests on loopback. `make clean` removes the prepared files.
 ## Maintainer workflow
 
 The remaining commands run from the repository root. They rebuild dependencies
-from upstream and run broader compatibility suites. To refresh the offline
-archives run `make prepare shortener` then `python3 tools/bundle.py`. Run
-`python3 tools/check_offline.py` to test isolated copies.
+from upstream and run broader compatibility suites. After warming the build caches, run
+`python3 tools/check_offline.py` to build each example offline, move just its
+binary into an empty directory, run with an empty PATH and test the application.
 
 ### External Rails application
 
