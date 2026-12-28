@@ -5,6 +5,19 @@ and [the notices for the exact Go runtime](https://github.com/syumai/go-ruby/blo
 you built, including the embedded CRuby and native components. Include all
 applicable dependency notices in your release materials.
 
+## Offline example archives
+
+Each runtime.tar.gz contains vendored Go source, including the generated
+go-ruby interpreter (44ca778071b8), its embedded notices under
+vendor/github.com/syumai/go-ruby/licenses and the driver's sources and
+notices. The shortener has a separate interpreter for its frozen lockfile.
+guest.tar.gz includes Ruby files, data and third-party notices. Keep
+LICENSE.minitest where present. The libraries archive also contains
+the original colorize 1.1.0 gem in sources/ and its GPL in the vendor tree.
+The shortener offline archive omits Brakeman and bundler-audit. Their names
+remain in the unmodified upstream Gemfile and lockfile. The full developer
+installation described below is separate.
+
 ## What leaves the build machine
 
 * The standard server opens app/ at runtime. The URL shortener opens

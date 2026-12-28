@@ -43,7 +43,7 @@ raise "unexpected lockfile" unless Bundler.default_lockfile.to_s == "/url/Gemfil
 locked = Bundler.locked_gems
 raise "Bundler mismatch" unless locked.bundler_version.to_s == Bundler::VERSION
 specs = Bundler.load.specs
-raise "incomplete bundle" unless specs.size == 88
+raise "incomplete bundle" unless specs.size == (ENV["BUNDLE_WITHOUT"] == "development:test" ? 70 : 88)
 specs.each do |spec|
   next if spec.name == "bundler"
   raise "unlocked #{spec.full_name}" unless locked.specs.any? { |s| s.full_name == spec.full_name }
@@ -53,6 +53,10 @@ versions.each do |name, version|
   raise "#{name} mismatch: #{version}" unless Gem.loaded_specs.fetch(name).version.to_s == version
 end
 GRUBY_NATIVE_GEMS.each do |name, version|
+  if ENV["BUNDLE_WITHOUT"] && !Gem.loaded_specs.key?(name)
+    raise "unlocked native gem #{name}" unless locked.specs.any? { |s| s.name == name && s.version.to_s == version }
+    next
+  end
   raise "wrong native version for #{name}" unless Gem.loaded_specs.fetch(name).version.to_s == version
 end
 raise "unexpected SQLite library" unless SQLite3::SQLITE_LOADED_VERSION == "3.53.2"

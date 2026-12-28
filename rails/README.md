@@ -1,11 +1,19 @@
 # Rails 8.1.4.1 on CRuby 4.1.0
 
-Run from the repository root with go-ruby checked out beside this project.
+Copy this directory anywhere. Use Go 1.26+ with GNU Make, tar and gzip.
+The first build compiles the bundled CRuby interpreter and may take several
+minutes. Go module fetching and toolchain downloads are disabled. No Ruby,
+sibling checkout, running service or internet access is required.
 
 ```sh
-make build
-bin/serve rails
+make test
+make run
 ```
+
+The server listens on `127.0.0.1:9292`. Set `ADDR=127.0.0.1:9293` on the
+make command to change the port. Stop it with Ctrl-C. Run `make clean` to
+remove the generated `.local/` tree. Keep the included licenses and the
+notices inside both source archives with any copies.
 
 From another shell, try an ERB view, two visits in one cookie session and
 a write followed by a read through Active Record.
@@ -38,7 +46,7 @@ mounts it read-write at /data and sets RAILS_DATABASE to
 ```sh
 mkdir -p -m 700 "$HOME/.local/share/gruby-store"
 export SECRET_KEY_BASE="$(openssl rand -hex 64)"
-bin/serve -data-dir "$HOME/.local/share/gruby-store" rails
+make run DATA_DIR="$HOME/.local/share/gruby-store"
 ```
 
 To restart, repeat just the last command in the same shell. Reusing the
@@ -51,30 +59,10 @@ curl -X PATCH -H 'Content-Type: application/json' -d '{"product":{"name":"Tea"}}
 curl -X DELETE "$url/products/1"
 ```
 
-## Trying an existing application
+## Scope
 
-Place a trusted app under app/myapp and run `bin/serve myapp`. Its dependencies
-must already be present. The host adds the pinned vendor paths and minimal
-[RubyGems specifications](../app/rails_gems/specifications) for Bundler and Rails.
-It does not install arbitrary Gemfiles. Check versions and runtime requirements
-first. Sockets, native threads and dynamic extensions are unavailable. The
-[HTML adapters](../app/rails_support) use Go HTML parsing, bluemonday and
-REXML. They implement a subset of Nokogiri and Rails HTML sanitization.
-Do not rely on equivalent DOM, CSS, custom sanitizer or HTML5 behavior.
-This example is intended for local testing with trusted inputs.
-
-## Tests
-
-`make test` exercises the app through Go HTTP handlers. `make suites` runs
-[unchanged upstream files](../app/rails_suites.rb) from the pinned Rails tag.
-Coverage includes validation, routing, cookies, view helpers, Arel, paths and
-job serialization. The Active Record selection covers Arel plus the SQLite adapter's quoting,
-collation and transaction tests. A [test helper](../app/rails_support/sqlite/cases/helper.rb)
-boots a single in-memory database for these three upstream files. The HTTP
-tests exercise product CRUD, validation and persistence across handlers.
-Run `make restart` for a two-process check with a temporary directory.
-It checks cookie continuity and runs SQLite integrity checks from Python
-after each server stops.
-The runner uses serial execution, a Fiber adapter for selected thread APIs,
-TZInfo and date compatibility, and explicit Psych ordered map support for
-trusted Active Support fixtures. These test helpers are separate from app boot.
+`make test` covers JSON, ERB, sessions, product CRUD and persistence across
+two handler instances. The vendor tree contains a fixed set of gems and
+minimal Bundler and Rails specifications. The HTML adapters implement a
+subset of Nokogiri and Rails sanitization. Use trusted local inputs. Native
+threads, arbitrary dynamic extensions and sockets are unavailable.

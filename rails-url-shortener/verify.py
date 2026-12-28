@@ -1,6 +1,7 @@
 """Run the complete upstream Minitest suite, then exercise a live loopback server."""
 
 import hashlib
+import os
 import http.client
 import json
 import re
@@ -27,7 +28,7 @@ tests = sorted(
     "/" + p.relative_to(guest).as_posix()
     for p in (guest / "url/test").rglob("*_test.rb")
 )
-gruby = ".cache/locked-sdk/current/go-ruby/bin/gruby"
+gruby = os.environ.get("GRUBY", ".cache/locked-sdk/current/go-ruby/bin/gruby")
 native = subprocess.run(
     [gruby, "-root", str(guest), "-e", 'load "/host/native.rb"'],
     stdout=subprocess.PIPE,
@@ -48,7 +49,8 @@ suite = subprocess.run(
 print(suite.stdout)
 print(suite.stderr)
 suite.check_returncode()
-if "Bundler 4.0.9, frozen, /url/Gemfile.lock, 88 specs" not in suite.stdout:
+count = 70 if os.environ.get("OFFLINE_EXAMPLE") else 88
+if f"Bundler 4.0.9, frozen, /url/Gemfile.lock, {count} specs" not in suite.stdout:
     raise RuntimeError("Expected the frozen upstream bundle")
 if not tests or not all(path in suite.stdout.splitlines() for path in tests):
     raise RuntimeError("Missing upstream test files")

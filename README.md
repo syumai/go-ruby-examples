@@ -14,7 +14,38 @@ separate directory and a standard Rack entry point.
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
 | Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | ERB, encrypted sessions and Active Record with SQLite3 |
 
-## External Rails application
+## Run one example offline
+
+Copy any directory below, including its archives, and run these commands
+inside it. No other checkout, Ruby installation, gem download or external
+service is needed. Install Go 1.26+, GNU Make, tar and gzip beforehand.
+The URL shortener test also uses Python 3.10+.
+
+```sh
+make test
+make run
+```
+
+* [Rack](rack/), [Roda](roda/), [Sinatra](sinatra/) and [Rails](rails/)
+  serve HTTP at http://127.0.0.1:9292.
+* [Sinatra databases](sinatra/databases/) uses embedded SQLite. The optional
+  `make integration` target exercises PostgreSQL and MySQL through Docker.
+* [Libraries](libraries/) runs seven scripts. Pick one with `make run FILE=storage.rb`.
+* [Rails URL Shortener](rails-url-shortener/) includes the upstream app,
+  frozen lockfile and a dedicated interpreter with its native extensions.
+
+The first build can take several minutes. Use `make clean` in that directory
+to remove the extracted files. The runtime archives are regular files so
+each copy works offline. Git stores identical archives once.
+
+## Maintainer workflow
+
+The remaining commands run from the repository root. They rebuild dependencies
+from upstream and run broader compatibility suites. To refresh the offline
+archives run `make prepare shortener` then `python3 tools/bundle.py`. Run
+`python3 tools/check_offline.py` to test isolated copies.
+
+### External Rails application
 
 Prepare the sibling ruby-wasm SDK with `make -C ../ruby-wasm wasm`.
 Run `make shortener-test` to execute the complete application suite of
@@ -22,7 +53,7 @@ Run `make shortener-test` to execute the complete application suite of
 HTTP API and check click statistics after restarting. These tests are
 separate from the framework selections below.
 
-## Run
+### Shared server
 
 Use Go 1.26 or newer (tested with 1.27.5), Python 3.10+, Make and two sibling
 checkouts. The first Go build compiles the translated Ruby interpreter and

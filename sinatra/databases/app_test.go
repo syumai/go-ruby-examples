@@ -43,9 +43,13 @@ func TestSinatraDatabases(t *testing.T) {
 		t.Fatal(err)
 	}
 	app := fstest.MapFS{"config.ru": {Data: src}}
+	vendor := os.Getenv("GRUBY_VENDOR")
+	if vendor == "" {
+		vendor = "../../app/vendor"
+	}
 	var paths []string
 	for _, name := range []string{"rack", "rack-protection", "rack-session", "sinatra", "tilt", "logger", "base64", "mustermann"} {
-		matches, _ := filepath.Glob("../../app/vendor/" + name + "-[0-9]*/lib")
+		matches, _ := filepath.Glob(filepath.Join(vendor, name+"-[0-9]*/lib"))
 		if len(matches) != 1 {
 			t.Fatal(name, matches)
 		}

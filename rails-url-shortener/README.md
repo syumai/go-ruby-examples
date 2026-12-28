@@ -2,37 +2,35 @@
 
 [Rodzman's Rails URL Shortener](https://github.com/Rodzman/rails-url-shortener/tree/aa178636bf98bbcd1f817c572bfd738d0283e20f)
 is an MIT-licensed API for creating short links, recording redirects and
-aggregating traffic. The [preparation script](prepare.py) checks the SHA-256
-of the source archive before extracting it into .cache/oss-guest/url.
-The upstream source, tests, test helper and license remain unchanged.
+aggregating traffic.
 
-Preparation needs a host Ruby with RubyGems to read package metadata and
-a system zoneinfo directory at /usr/share/zoneinfo. Use Python 3.12+, a host Ruby
-with YAML for extconf.rb and sibling go-ruby and ruby-wasm checkouts. Prepare
-the SDK once with `make -C ../ruby-wasm wasm`. From the examples root run
+Copy this directory anywhere. Use Go 1.26+ with GNU Make, tar and gzip. Tests also use Python 3.10+ (standard library).
+The first build compiles the bundled CRuby interpreter and may take several
+minutes. Go module fetching and toolchain downloads are disabled. No Ruby,
+sibling checkout, running service or internet access is required.
 
 ```sh
-make shortener-test
+make test
+make run
 ```
 
-The build runs trusted gem build scripts on the host and caches a dedicated
-runtime under .cache/locked-sdk, keyed by the upstream lock digest. Set
-REBUILD_NATIVE=1 after changing the SDK or recipes. The [native check](host/native.rb)
-loads 14 static features and exercises both SQLite and the parser libraries.
-The next phase runs all four upstream test files with gruby. These include
-validation, expiration, redirect tracking, statistics and the creation rate
-limit. The final phase boots the upstream config.ru with RAILS_ENV=production
-on a loopback port. It checks HTTP responses without following the external
-redirect, restarts with the same temporary SQLite directory, and checks that
-the click count survived. See the [recorded run](../results/rails-url-shortener.txt).
+The server listens on `127.0.0.1:9292`. Set `ADDR=127.0.0.1:9293` on the
+make command to change the port. Stop it with Ctrl-C. Run `make clean` to
+remove the generated `.local/` tree. Keep the included licenses and the
+notices inside both source archives with any copies.
+
+The guest archive contains the upstream source and tests, with encrypted
+credentials omitted. The original Gemfile and Gemfile.lock are verified
+before and after the run. The offline profile excludes development and
+test groups from Bundler activation (70 specs), omits Brakeman and
+bundler-audit, and keeps the Ruby sources needed to test native features.
+Only UTC timezone data is included.
+
+`make test` loads the 14 static features, runs all four upstream test files
+and checks the production HTTP API across a restart. For persistent storage
+use `mkdir -p data && make run DATA_DIR="$PWD/data"`.
 
 ## Try the API
-
-```sh
-make shortener
-mkdir -p .cache/link-data
-bin/shortener -data-dir .cache/link-data
-```
 
 In a second terminal run
 
@@ -46,7 +44,7 @@ curl "$url/api/v1/links/demo/stats"
 
 The server listens over plain HTTP on loopback. Upstream production settings
 assume a TLS proxy, so generated short URLs use HTTPS. Use the local HTTP URL
-above when testing. Use a dedicated directory and one writer. Omit -data-dir
+above when testing. Use a dedicated directory and one writer. Omit DATA_DIR
 to start with a new guest database each time. Set a stable SECRET_KEY_BASE to
 preserve the visitor hashing salt across restarts.
 
@@ -76,7 +74,7 @@ sqlite3, json (parser and generator), bigdecimal, date, msgpack, erb, prism,
 websocket-driver, racc, bootsnap, puma, debug and rbs. The sqlite3 2.9.6
 source archive has its own pinned SHA-256 because the upstream checksums
 cover platform packages only. Tests check the embedded SQLite 3.53.2 engine
-with a SQL query. See the recorded run for all 13 versions.
+with a SQL query. The test prints all 13 versions.
 
 Three native dependencies remain unsupported here. io-console needs terminal
 support, nio4r relies on libev, and Nokogiri requires additional parser
