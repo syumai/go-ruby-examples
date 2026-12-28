@@ -9,7 +9,7 @@ The standard Rails forms and links still work with JavaScript disabled.
 
 ## Build
 
-Use Go 1.26+ and GNU Make. Run these commands in this directory.
+Use Go 1.27.5+ and GNU Make. Run these commands in this directory.
 
 ```sh
 go install github.com/syumai/go-ruby/cmd/gruby@latest

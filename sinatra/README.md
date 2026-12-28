@@ -2,7 +2,7 @@
 
 ## Build
 
-Install [gruby](https://github.com/syumai/go-ruby#the-gruby-command) with Go 1.26+ and build from this directory.
+Install [gruby](https://github.com/syumai/go-ruby#the-gruby-command) with Go 1.27.5+ and build from this directory.
 
 ```sh
 go install github.com/syumai/go-ruby/cmd/gruby@latest

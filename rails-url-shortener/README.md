@@ -9,7 +9,7 @@ aggregating traffic.
 This app needs 14 static features, including sqlite3 2.9.6 and JSON
 2.21.2. If you already have a matching `gruby-shortener` on PATH, skip
 to Build. Otherwise, prepare the [ruby-wasm SDK](https://github.com/syumai/ruby-wasm)
-with `make wasm` and run the following from this directory. Use Go 1.26+,
+with `make wasm` and run the following from this directory. Use Go 1.27.5+,
 GNU Make, Bash, Python 3.12+ and a host Ruby with YAML matching the SDK.
 Set `GRUBY_BASERUBY` if your default Ruby is too old. Only run trusted
 native builds because gem build scripts execute on the host.

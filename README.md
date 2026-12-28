@@ -6,7 +6,7 @@ Review the MySQL driver source requirements and the URL shortener’s restricted
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point. The examples are tested
-with [gruby a0f43d5](https://github.com/syumai/go-ruby/commit/a0f43d5).
+with [gruby 54cb9cb](https://github.com/syumai/go-ruby/commit/54cb9cb).
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -22,12 +22,12 @@ go install github.com/syumai/go-ruby/cmd/gruby@latest
 ```
 
 If your Go proxy still serves an older revision, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@a0f43d5`.
+with `go install github.com/syumai/go-ruby/cmd/gruby@54cb9cb`.
 Make sure the Go binary directory is on your PATH.
 
 ## Build one example
 
-Copy an example directory and work inside it with Go 1.26+, GNU Make
+Copy an example directory and work inside it with Go 1.27.5+, GNU Make
 and gruby. The six standard examples need no host Ruby or sibling checkouts.
 The [URL shortener](rails-url-shortener/) requires a one-time native build
 for the versions in its upstream lockfile.
@@ -86,7 +86,7 @@ separate from the framework selections below.
 
 ### Shared server
 
-Use Go 1.26 or newer (tested with 1.27.5), Python 3.10+, Make and gruby.
+Use Go 1.27.5 or newer, Python 3.10+, Make and gruby.
 Go resolves the published go-ruby and rubywasm2go modules. The first build
 can take several minutes.
 

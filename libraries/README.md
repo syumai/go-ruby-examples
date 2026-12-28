@@ -2,7 +2,7 @@
 
 ## Build
 
-Use Go 1.26+ and run these commands here.
+Use Go 1.27.5+ and run these commands here.
 
 ```sh
 go install github.com/syumai/go-ruby/cmd/gruby@latest
