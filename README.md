@@ -138,3 +138,16 @@ See the [test scope](compatibility/README.md) and [recorded results](results/nat
 Run `make database-test` for the [HTTP integration test](sinatra/databases/README.md)
 with disposable PostgreSQL and MySQL containers. Use `make database-native-test`
 to run it with native bcrypt. See the [test results](results/database-extensions.txt).
+
+## Export notices
+
+After `make shortener`, use the matching application-specific gruby and
+include the separately staged guest tree.
+
+```sh
+.cache/locked-sdk/current/go-ruby/bin/gruby licenses -binary bin/shortener -root .cache/oss-guest > shortener-notices.txt
+```
+
+Inspect the REVIEW lines. Some gem archives omit notices. The scanner
+does not clear the commercial restrictions or source requirements in
+[DISTRIBUTION.md](DISTRIBUTION.md).

@@ -9,6 +9,11 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+notice = re.compile(
+    r"(?:mit-license|license|licence|notice|copyright|copying|legal|bsdl|ofl)(?:[.-](?:md|txt|rdoc|rst|html|ja|mit|bsd|apache|2.0))?",
+    re.I,
+)
+
 
 def fetch(item):
     key, digest = item
@@ -65,7 +70,10 @@ def stage(guest):
             for m in files:
                 if (
                     not m.isfile()
-                    or not m.name.startswith(("lib/", "data/", "stdlib/", "core/"))
+                    or not (
+                        m.name.startswith(("lib/", "data/", "stdlib/", "core/"))
+                        or notice.fullmatch(m.name)
+                    )
                     or ".." in Path(m.name).parts
                     or m.name.endswith((".so", ".bundle", ".dll"))
                 ):

@@ -2,10 +2,16 @@ import concurrent.futures
 import hashlib
 import io
 import pathlib
+import re
 import tarfile
 import urllib.request
 
 P = pathlib.Path
+
+notice = re.compile(
+    r"(?:mit-license|license|licence|notice|copyright|copying|legal|bsdl|ofl)(?:[.-](?:md|txt|rdoc|rst|html|ja|mit|bsd|apache|2.0))?",
+    re.I,
+)
 
 
 def install(line):
@@ -29,7 +35,9 @@ def install(line):
         for m in tar:
             if (
                 not m.isfile()
-                or not m.name.startswith(("lib/", "data/"))
+                or not (
+                    m.name.startswith(("lib/", "data/")) or notice.fullmatch(m.name)
+                )
                 or ".." in m.name.split("/")
             ):
                 continue
