@@ -58,6 +58,13 @@ and Gemfile.lock are verified before and after testing. The [source](url/)
 includes the upstream application and tests. Deployment tools and encrypted
 credentials are omitted. Only UTC timezone data is included.
 
+Run `make test-full` with the locked runtime to install all 88 specs,
+including Brakeman, bundler-audit and rubocop-rails-omakase. This uses
+a separate test directory and gruby serve for the HTTP checks. It runs
+the application tests with development and test dependencies available.
+It does not run the development tools themselves. Keep the full bundle
+local and review the [distribution notes](../DISTRIBUTION.md) before sharing.
+
 ## Try the API
 
 In a second terminal run

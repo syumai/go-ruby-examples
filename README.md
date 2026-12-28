@@ -6,7 +6,7 @@ Review the MySQL driver source requirements and the URL shortener’s restricted
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point. The examples are tested
-with [gruby 54cb9cb](https://github.com/syumai/go-ruby/commit/54cb9cb).
+with [gruby 0ad80da](https://github.com/syumai/go-ruby/commit/0ad80da).
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ go install github.com/syumai/go-ruby/cmd/gruby@latest
 ```
 
 If your Go proxy still serves an older revision, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@54cb9cb`.
+with `go install github.com/syumai/go-ruby/cmd/gruby@0ad80da`.
 Make sure the Go binary directory is on your PATH.
 
 ## Build one example
