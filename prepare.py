@@ -2,22 +2,43 @@ import hashlib
 import pathlib
 import shutil
 import tarfile
+import time
+import urllib.error
 import urllib.request
 
 P = pathlib.Path
 cache = P(".cache/tests")
+
+
+def verified(url, digest, target):
+    if target.exists():
+        cached = target.read_bytes()
+        if hashlib.sha256(cached).hexdigest() == digest:
+            return cached
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                data = response.read()
+            break
+        except urllib.error.HTTPError as error:
+            if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 4:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == 4:
+                raise
+        print(f"Retrying {url} in {2**attempt}s", flush=True)
+        time.sleep(2**attempt)
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"SHA-256 mismatch for {url}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return data
+
+
 for line in P("sources.txt").read_text().splitlines():
     repo, tag, digest = line.split()
     tgz = cache / (repo + ".tgz")
-    tgz.parent.mkdir(parents=True, exist_ok=True)
-    if not tgz.exists():
-        tgz.write_bytes(
-            urllib.request.urlopen(
-                f"https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}"
-            ).read()
-        )
-    if hashlib.sha256(tgz.read_bytes()).hexdigest() != digest:
-        raise ValueError(repo)
+    verified(f"https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}", digest, tgz)
     dest = P("app/tests") / repo.split("/")[-1]
     if dest.exists():
         shutil.rmtree(dest)
@@ -63,19 +84,19 @@ for line in P("jruby.txt").read_text().splitlines():
     sha, path, digest = line.split()
     dest = P("app/tests/jruby") / P(path).name
     dest.parent.mkdir(parents=True, exist_ok=True)
-    data = urllib.request.urlopen(
-        f"https://raw.githubusercontent.com/jruby/jruby/{sha}/{path}"
-    ).read()
-    if hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError(path)
+    data = verified(
+        f"https://raw.githubusercontent.com/jruby/jruby/{sha}/{path}",
+        digest,
+        cache / digest,
+    )
     dest.write_bytes(data)
 for line in P("cruby.txt").read_text().splitlines():
     source, path, digest = line.split()
     dest = P("app/tests") / path
     dest.parent.mkdir(parents=True, exist_ok=True)
-    data = urllib.request.urlopen(
-        f"https://raw.githubusercontent.com/ruby/ruby/v4.1.0/{source}"
-    ).read()
-    if hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError(path)
+    data = verified(
+        f"https://raw.githubusercontent.com/ruby/ruby/v4.1.0/{source}",
+        digest,
+        cache / digest,
+    )
     dest.write_bytes(data)
