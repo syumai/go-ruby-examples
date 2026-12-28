@@ -30,6 +30,9 @@ def check_binary(name, build, dest):
     ).stdout
     if "github.com/syumai/go-ruby (original code, MIT)" not in notices:
         raise RuntimeError(f"{name}: missing go-ruby notice, update gruby")
+    if os.getenv("PUREGO") == "1":
+        if "Native gem " in notices or 'Module "modernc.org/sqlite"' not in notices:
+            raise RuntimeError(f"{name}: expected a purego executable")
     print(name, "standalone licenses verified", flush=True)
     if program == "examples":
         subprocess.run(["./examples"], check=True, **clean)

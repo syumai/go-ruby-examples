@@ -11,7 +11,11 @@ require "nio"
 require "bcrypt"
 require "openssl"
 
-raise "expected native bcrypt" unless GRUBY_NATIVE_GEMS.fetch("bcrypt") == "3.1.22" && $LOADED_FEATURES.include?("bcrypt_ext.so")
+if defined?(GRUBY_PUREGO)
+  raise "unexpected native gems" unless GRUBY_NATIVE_GEMS.empty?
+else
+  raise "expected native bcrypt" unless GRUBY_NATIVE_GEMS.fetch("bcrypt") == "3.1.22" && $LOADED_FEATURES.include?("bcrypt_ext.so")
+end
 
 class Records < Sinatra::Base
   set :environment, :test

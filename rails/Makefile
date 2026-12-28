@@ -4,6 +4,9 @@ GRUBY ?= gruby
 export GRUBY
 
 .PHONY: build run test test-browser clean
+ifeq ($(PUREGO),1)
+build: ; @echo "This application requires the native SQLite profile" >&2; exit 1
+else
 build:
 	@if test -d .local; then rm -r .local; fi
 	mkdir -p .local/app/rails
@@ -19,6 +22,8 @@ build:
 	  -I /rails_support -I '/vendor/*/lib' -env APP_ENV=production -env RACK_ENV=production \
 	  -I '/vendor/concurrent-ruby-*/lib/concurrent-ruby' -env RAILS_ENV=production \
 	  -env SECRET_KEY_BASE -env GEM_PATH=/rails_gems:/usr/local/lib/ruby/gems/4.1.0 /rails/config.ru
+
+endif
 
 run:
 	@exec ./server

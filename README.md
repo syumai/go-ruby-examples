@@ -6,7 +6,7 @@ Review the MySQL driver source requirements and the URL shortener’s restricted
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point. The examples are tested
-with [gruby 339cea9](https://github.com/syumai/go-ruby/commit/339cea9).
+with [gruby d90c510](https://github.com/syumai/go-ruby/commit/d90c510).
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -22,8 +22,16 @@ go install github.com/syumai/go-ruby/cmd/gruby@latest
 ```
 
 If your Go proxy still serves an older revision, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@339cea9`.
+with `go install github.com/syumai/go-ruby/cmd/gruby@d90c510`.
 Make sure the Go binary directory is on your PATH.
+
+## Build without external C gems
+
+Use `make build PUREGO=1` in rack, roda, sinatra, sinatra/databases or
+libraries. Run `make check-purego` here to check their standalone builds,
+license output and behavior. The [purego profile](https://github.com/syumai/go-ruby#build-without-external-c-extensions)
+supports in-memory SQLite. Both Rails examples require the standard
+or locked SQLite backend for persistence.
 
 ## Build one example
 

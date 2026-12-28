@@ -14,6 +14,12 @@ digests and compiles the application, dependencies and CRuby into `./server`.
 GNU Make users can also run `make build`. Rebuild after source changes. Once the Go and gem caches are populated,
 `GRUBY_OFFLINE=1 GOPROXY=off make build` works offline. Run `make clean` to remove build outputs.
 
+### Build without external C gems
+
+Run `make build PUREGO=1` or add `-purego` immediately after `gruby rack build`
+in the command above. This uses Go bcrypt and in-memory Go SQLite. Use the
+same run and test commands for both builds.
+
 ## Run
 
 ```sh
@@ -28,7 +34,7 @@ Use `./server licenses` to print embedded notices.
 
 The offline profile uses in-memory SQLite. It exercises HTML and XML
 parsing, a pipe selector, bcrypt, HMAC and transaction rollback. The app
-checks that gruby loaded bcrypt 3.1.22 and its compiled bcrypt_ext. Try
+checks the selected profile. Standard builds load bcrypt 3.1.22 and its compiled bcrypt_ext. Try
 
 ```sh
 curl --data-urlencode 'html=<main><p class="note">Hello</p></main>' \

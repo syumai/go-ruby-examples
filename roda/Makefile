@@ -3,7 +3,7 @@ export GRUBY
 
 .PHONY: build run test clean
 build:
-	"$$GRUBY" rack build -o server -env APP_ENV=production -env RACK_ENV=production config.ru
+	"$$GRUBY" rack build $(if $(filter 1,$(PUREGO)),-purego) -o server -env APP_ENV=production -env RACK_ENV=production config.ru
 
 run:
 	@exec ./server
