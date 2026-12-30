@@ -26,9 +26,10 @@ make build
 ```
 
 Put Go's binary directory on PATH before invoking make. The tested gruby
-revision is `64b1151`. The first build downloads and verifies the source
+revision is `4b10d91`. The first build downloads and verifies the source
 gems and builds the extension package in `.local/gems.grubyext`. Rack
-comes from [gems.txt](gems.txt). No sibling checkout is required.
+comes from [gems.txt](gems.txt). Make rebuilds the package when the
+gruby build ID or Gemfile.lock changes. No sibling checkout is required.
 
 The default `link` build links the C objects into the server using cgo.
 To use the same package with embedded shared libraries, rebuild the server:
@@ -66,6 +67,7 @@ separate copy of the server on a loopback port with an empty PATH.
 
 ```sh
 make test
+GRUBY_SNAPSHOT=2 make test
 ./server licenses -strict
 ```
 

@@ -1,9 +1,9 @@
 Loaded suite forwardable: 1 files
 Loaded suite -e
 Started
-Finished in 0.062011 seconds.
+Finished in 0.062214 seconds.
 -------------------------------------------------------------------------------
 27 tests, 92 assertions, 0 failures, 0 errors, 0 pendings, 0 omissions, 0 notifications
 100% passed
 -------------------------------------------------------------------------------
-435.41 tests/s, 1483.61 assertions/s
+433.99 tests/s, 1478.77 assertions/s

@@ -6,7 +6,7 @@ Review the MySQL driver source requirements and the URL shortener’s restricted
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point. The examples are tested
-with [gruby 64b1151](https://github.com/syumai/go-ruby/commit/64b1151).
+with [gruby 4b10d91](https://github.com/syumai/go-ruby/commit/4b10d91).
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ go install github.com/syumai/go-ruby/cmd/gruby@latest
 ```
 
 If your Go proxy still serves an older revision, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@64b1151`.
+with `go install github.com/syumai/go-ruby/cmd/gruby@4b10d91`.
 Make sure the Go binary directory is on your PATH.
 
 ## Build one example
@@ -148,7 +148,8 @@ checks SHA-256 before unpacking Ruby sources and data.
   expect different NameError quoting, Set inspection and scanner behavior. [jruby.txt](jruby.txt) pins three MRI tests from JRuby's
   repository. They overlap other suites and execute on CRuby. Each group
   runs in its own process with serial execution. See [results](results/README.md)
-  for assertion counts and omissions. Coverage is partial.
+  for assertion counts and omissions. [The runner](suites.py) checks
+  minimum run counts and maximum omission counts per group. Coverage is partial.
 * `make verify` runs all three checks. Set GRUBY to override the test executable.
 * `make bench` measures warm requests via httptest, including request creation
   and response checks. Each of three runs times 20 requests after warm-up.

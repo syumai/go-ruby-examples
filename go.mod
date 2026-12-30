@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/lib/pq v1.12.3
-	github.com/syumai/go-ruby v0.0.0-20261228235046-64b11512a795
+	github.com/syumai/go-ruby v0.0.0-20261230012206-4b10d9158a15
 )
 
 require (
@@ -18,7 +18,7 @@ require (
 	github.com/golang/groupcache v0.0.0-20210331224755-41bb18bfe9da // indirect
 	github.com/gorilla/css v1.0.1 // indirect
 	github.com/microcosm-cc/bluemonday v1.0.27 // indirect
-	github.com/syumai/rubywasm2go v0.0.0-20261228172019-e0f15afa8b4d // indirect
+	github.com/syumai/rubywasm2go v0.0.0-20261229231123-425bc698a16a // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )

@@ -1,6 +1,8 @@
 guest := app
 include rails/assets.mk
 GRUBY ?= gruby
+# Use the same per-package compiler flags as the pinned gruby module.
+FLAGS ?= $(shell sh "$$(go list -mod=readonly -f '{{.Dir}}' github.com/syumai/go-ruby)/flags.sh")
 .PHONY: prepare build test suites
 prepare: gruby
 	rm -rf app/vendor app/rails app/rack app/roda app/sinatra

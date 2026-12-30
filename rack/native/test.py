@@ -5,7 +5,7 @@ from http.client import HTTPConnection
 from urllib.parse import quote
 
 with subprocess.Popen(
-    ["./server"], env={"PATH": "", "ADDR": "127.0.0.1:0"},
+    ["./server", "-snapshot", os.getenv("GRUBY_SNAPSHOT", "0"), "-workers", "2"], env={"PATH": "", "ADDR": "127.0.0.1:0"},
     stdout=subprocess.PIPE, text=True,
 ) as server:
     try:

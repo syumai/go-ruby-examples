@@ -11,6 +11,33 @@ rows = [
     "| Suite | Tests | Assertions | Failures | Errors | Skips / omissions |",
     "|---|---:|---:|---:|---:|---:|",
 ]
+# Minimum run count and maximum upstream omissions for each pinned suite.
+# Keep the limits separate from generated logs so a regression cannot
+# overwrite its own baseline.
+limits = {
+    "activesupport": (876, 0),
+    "activemodel": (981, 0),
+    "activemodel_railtie": (5, 0),
+    "actionpack": (547, 0),
+    "activerecord": (772, 0),
+    "activerecord_sqlite": (27, 0),
+    "actionview": (159, 0),
+    "railties": (65, 0),
+    "activejob": (61, 0),
+    "sqlite3": (318, 13),
+    "rack": (249, 0),
+    "roda": (252, 0),
+    "sinatra": (480, 1),
+    "csv": (385, 0),
+    "uri": (36, 0),
+    "strscan": (191, 0),
+    "set": (78, 4),
+    "base64": (9, 0),
+    "tsort": (8, 0),
+    "shellwords": (11, 0),
+    "forwardable": (27, 0),
+    "jruby": (46, 0),
+}
 failed = []
 rails = [
     "activesupport",
@@ -81,6 +108,10 @@ for name in [
         if selector and (counts[0] != 1 or not counts[1] or counts[4]):
             ok = False
     (logs / (name + ".txt")).write_text("\n".join(output))
+    minimum, allowed_skips = limits.pop(name)
+    if totals[0] < minimum or totals[4] > allowed_skips:
+        print(f"{name}: expected >= {minimum} runs and <= {allowed_skips} omissions, got {totals}")
+        ok = False
     if not ok:
         failed.append(name)
     rows.append(
@@ -96,5 +127,7 @@ for name in [
 (logs / "README.md").write_text(
     "# Selected upstream tests on gruby\n\n" + "\n".join(rows) + "\n"
 )
+if limits:
+    raise SystemExit("Suites not run: " + ", ".join(limits))
 if failed:
     raise SystemExit("Failed: " + ", ".join(failed))
