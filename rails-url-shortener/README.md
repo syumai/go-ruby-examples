@@ -4,6 +4,15 @@
 is an MIT-licensed API for creating short links, recording redirects and
 aggregating traffic.
 
+## Check dependency selection
+
+With an up-to-date standard gruby on PATH, run `make test-lock`. This
+copies the upstream Gemfile and lock to a temporary directory, selects
+the locked arm64-darwin Ruby files and checks the guest Bundler specs
+for all groups (88) and production (70). The check loads Rack and
+compares the original files byte for byte. It does not boot Rails.
+The server and application tests below need matching native features.
+
 ## Prepare the locked runtime
 
 This app needs 14 static features, including sqlite3 2.9.6 and JSON

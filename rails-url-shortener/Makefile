@@ -46,3 +46,13 @@ test-full:
 clean:
 	@if test -d .local; then rm -r .local; fi
 	@if test -f server; then rm server; fi
+
+.PHONY: test-lock
+test-lock:
+	@set -eu; work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
+	cp url/Gemfile url/Gemfile.lock check_lock.rb "$$work/"; \
+	export GRUBY_GEM_PLATFORM=arm64-darwin GRUBY_BUNDLER_SHA256=$(BUNDLER_SHA); \
+	unset GRUBY_BUNDLE_WITH GRUBY_BUNDLE_WITHOUT; \
+	"$(BASE_GRUBY)" run "$$work/check_lock.rb"; \
+	GRUBY_BUNDLE_WITHOUT=development:test "$(BASE_GRUBY)" run "$$work/check_lock.rb"; \
+	cmp url/Gemfile "$$work/Gemfile"; cmp url/Gemfile.lock "$$work/Gemfile.lock"
