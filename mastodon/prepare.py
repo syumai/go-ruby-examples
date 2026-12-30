@@ -2,7 +2,6 @@
 from hashlib import sha256
 from pathlib import Path
 import os
-import io
 import shutil
 import subprocess
 import tarfile
@@ -65,22 +64,14 @@ def prepare():
     for name in ("log", "tmp"):
         (APP / name).mkdir()
     for name in ("LICENSE", "boot.rb", "local.rb", "database.yml", "production.rb", "fcntl.rb",
-                 "sqlite_profile.rb", "activity.rb", "rails-html-sanitizer.rb", "config.ru"):
+                 "sqlite_profile.rb", "activity.rb", "config.ru"):
         shutil.copy2(name, ROOT / name)
     subprocess.run([GRUBY, "gem", "install", "-cache", WORK, "-dir", ROOT / "extras", "profile.txt"], check=True)
     subprocess.run([GRUBY, "gem", "install", "-cache", WORK, "-dir", ROOT / "vendor", "gems.txt"], check=True)
-    # Restore the Rails engine controllers and dashboard views outside lib/.
-    for key, folder in (("sidekiq-8.1.8", "web"), ("devise-5.0.4", "app")):
-        with tarfile.open(WORK / (key + ".gem")) as gem:
-            data = gem.extractfile("data.tar.gz").read()
-        with tarfile.open(fileobj=io.BytesIO(data)) as files:
-            files.extractall(ROOT / "vendor" / key,
-                             members=[f for f in files if f.name.startswith(folder + "/")], filter="data")
     for name in ("lib", "LICENSE"):
         src = WORK / f"webpush-{WEBPUSH}" / name
         dst = ROOT / "vendor/webpush-1.1.0" / name
         (shutil.copytree if src.is_dir() else shutil.copy2)(src, dst)
-    (ROOT / "vendor/rdf-3.3.4/VERSION").write_text("3.3.4\n")
     shutil.copytree("rails_gems", ROOT / "rails_gems")
     shutil.copytree("bootsnap", ROOT / "bootsnap")
     rails = ROOT / "rails_gems/gems/rails-8.1.4.1"

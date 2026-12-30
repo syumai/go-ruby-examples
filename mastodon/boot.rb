@@ -9,10 +9,6 @@ Dir.chdir('/mastodon')
 ENV['SECRET_KEY_BASE'] ||= SecureRandom.hex(64)
 require 'json'
 require 'openssl'
-# The upstream list of network exceptions references this class at boot.
-module OpenSSL::SSL
-  class SSLError < OpenSSL::OpenSSLError; end unless defined?(SSLError)
-end
 require 'nokogiri'
 require 'pg'
 require 'bcrypt'

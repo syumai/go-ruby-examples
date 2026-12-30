@@ -20,7 +20,7 @@ If your system Ruby is older, set `RUBY` to the absolute path of a suitable
 Ruby executable before building.
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@958dbad5343d
+go install github.com/syumai/go-ruby/cmd/gruby@a9bcb14accea
 export PATH="$(go env GOPATH)/bin:$PATH"
 ruby -rprism -e 'puts RUBY_DESCRIPTION'
 corepack --version
@@ -89,7 +89,7 @@ idempotent retries, the remote account,
 URI and text on the other server's public timeline, rejects an unauthenticated
 inbox request, and checks worker completions through `/__jobs`.
 
-Verified on macOS arm64 with Go 1.27.5 and gruby `958dbad5343d`.
+Verified on macOS arm64 with Go 1.27.5 and gruby `a9bcb14accea`.
 Both logins redirected with 302 and credential checks returned 200.
 Each instance processed one inbound Create and one outbound distribution,
 and ran DistributionWorker twice. Repeating a post with the same
@@ -148,7 +148,8 @@ The full Mastodon test suite requires its upstream service environment.
   Gemfile.lock. The original Gemfile and lock are preserved. Upstream
   targets Ruby 4.0.10 and Bundler 4.1.1. The demo boots with
   [Gemfile.gruby](Gemfile.gruby) and [boot.rb](boot.rb), using gruby's
-  adapters and a selected set of initializers. Some native gems are
+  adapters and a selected set of initializers. The installer collects
+  Devise engine files, Sidekiq web resources and RDF version metadata. Some native gems are
   present as source packages only. The profile disables Bootsnap
   and exposes no native pipe operations to Terrapin.
 - [compile.rb](compile.rb) runs the locked Haml compiler with native Prism
@@ -174,7 +175,7 @@ Mastodon includes its [AGPLv3 license](https://github.com/mastodon/mastodon/blob
 The MIT license here covers the example's original build and integration
 code. The generated application includes third-party code and a custom
 Mastodon runtime profile. Keep the matching sources, build scripts and changes available.
-Review [go-ruby distribution notes](https://github.com/syumai/go-ruby/blob/958dbad5343d/DISTRIBUTION.md)
+Review [go-ruby distribution notes](https://github.com/syumai/go-ruby/blob/a9bcb14accea/DISTRIBUTION.md)
 and the individual application and asset licenses before distributing
 or hosting a modified build. The notice scan includes a superset of
 frontend packages and cannot determine license compatibility. No generated
