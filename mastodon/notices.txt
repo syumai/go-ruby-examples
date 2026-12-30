@@ -1,0 +1,11 @@
+bcp47_spec-0.2.1 c574b5b16a94fbeadad4593c37f3e1763576275d4299dddf4a89455f567dcaf4 https://raw.githubusercontent.com/dadah89/bcp47_spec/v0.2.1/LICENSE
+charlock_holmes-0.7.9 e0b29a01e4fffcbb8ec2d69cc8f9487548377f134452087a9010b46bc7fa7409 https://raw.githubusercontent.com/brianmario/charlock_holmes/v0.7.9/LICENSE
+forwardable-1.4.0 967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb https://raw.githubusercontent.com/ruby/forwardable/v1.4.0/COPYING
+hiredis-client-0.31.0 386d6e6189a04c8509ea875558a6c774aab09e11dc506d652295c3f609fe23b5 https://raw.githubusercontent.com/redis-rb/redis-client/v0.31.0/LICENSE.md
+httplog-1.8.0 e9e64e340ebc2a277fee78d00ec66118b57926ea3e9b4671dc8ae34db1bcd142 https://raw.githubusercontent.com/trusche/httplog/v1.8.0/MIT-LICENSE
+jsonapi-renderer-0.2.2 83d13f69c0c7d474e1d926158c5d8919bf55369fe238fc9c005f961417f0d60e https://raw.githubusercontent.com/jsonapi-rb/jsonapi-renderer/v0.2.2/LICENSE
+ssrf_filter-1.6.0 5570c7251ec35b12f11b335243410c7f345d52b67df58de47eac387a2a4a05f3 https://raw.githubusercontent.com/arkadiyt/ssrf_filter/1.6.0/LICENSE.md
+starry-0.2.0 bb2dd993b6d255e6443dc2fded092b773cfd92431dcfa9a8cb38e40f64f58456 https://raw.githubusercontent.com/takemar/starry/0.2.0/LICENSE.txt
+xorcist-1.1.3 e0b98dbb5752b88b870172b7836c4b5b93ec0259e23f726aa0f029a92dc5c2cc https://raw.githubusercontent.com/fny/xorcist/v1.1.3/LICENSE.txt
+apache  cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 https://www.apache.org/licenses/LICENSE-2.0.txt
+bsd 36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0 https://raw.githubusercontent.com/ruby/forwardable/v1.4.0/BSDL

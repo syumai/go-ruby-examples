@@ -1,0 +1,6 @@
+production:
+  adapter: sqlite3
+  database: db/demo.sqlite3
+  pragmas:
+    journal_mode: delete
+  reaping_frequency: 0

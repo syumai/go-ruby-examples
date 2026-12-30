@@ -21,6 +21,14 @@ The standalone shortener excludes Brakeman, bundler-audit and rubocop-rails-omak
 Their names remain in the original lockfile. The full developer installation
 below is separate.
 
+## Mastodon
+
+The [local Mastodon demo](mastodon/README.md#notices) downloads Mastodon's
+AGPLv3 sources and builds a modified Rails application with frontend assets.
+This repository contains the integration code and pinned build inputs.
+The binary and upstream archives stay local. Review the notices and source
+availability for the exact build before sharing it or offering network access.
+
 ## What leaves the build machine
 
 * The root-level development server opens app/ at runtime. The full

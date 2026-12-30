@@ -6,7 +6,7 @@ Review the MySQL driver source requirements and the URL shortener’s restricted
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point. The examples are tested
-with [gruby 4b10d91](https://github.com/syumai/go-ruby/commit/4b10d91).
+with [gruby v0.1.0](https://github.com/syumai/go-ruby/releases/tag/v0.1.0).
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ with [gruby 4b10d91](https://github.com/syumai/go-ruby/commit/4b10d91).
 | Roda 3.111.0 | [roda/config.ru](roda/config.ru) | Routing, JSON and POST bodies |
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
 | Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | [Coffee inventory](rails/README.md) with ERB, Turbo Frames, Stimulus and SQLite3 |
+| [Mastodon 5.0.4](mastodon/) | [mastodon/config.ru](mastodon/config.ru) | Read-only Explore UI, public timeline and conversation in a single executable |
 
 ## Install gruby
 
@@ -23,7 +24,7 @@ go install github.com/syumai/go-ruby/cmd/gruby@latest
 ```
 
 If your Go proxy still serves an older revision, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@4b10d91`.
+with `go install github.com/syumai/go-ruby/cmd/gruby@v0.1.0`.
 Make sure the Go binary directory is on your PATH.
 
 ## Build one example
@@ -36,6 +37,9 @@ to switch from static linking to dynamic loading. Both builds keep CRuby
 in Wasm and run the C extensions with host privileges.
 The [URL shortener](rails-url-shortener/) requires a one-time custom Wasm build
 for the versions in its upstream lockfile.
+[Mastodon](mastodon/README.md) also needs Python 3.12+, curl, Ruby with
+Prism and Node 24 with Corepack at build time. It fetches the pinned
+application and frontend sources separately from the Go and gem caches.
 
 ```sh
 make build
@@ -65,6 +69,9 @@ to a compatible machine. `make run` starts it without rebuilding.
 * [Libraries](libraries/) builds a CLI named `examples`. Run `./examples storage.rb` to select one script.
 * [Rails URL Shortener](rails-url-shortener/) includes the upstream app,
   tests and frozen lockfile.
+* [Mastodon](mastodon/) serves its upstream Rails and React UI at
+  http://localhost:9292. Open the sample post to see the reply. This
+  local preview runs without PostgreSQL, Redis or a separate asset server.
 
 ### Test
 
@@ -75,7 +82,7 @@ requests on loopback. `make clean` removes the prepared files.
 
 The remaining commands run from the repository root. They rebuild dependencies
 from upstream and run broader compatibility suites. After warming the build caches, run
-`python3 tools/check_offline.py` to build each example offline, move just its
+`python3 tools/check_offline.py` to build the standard examples offline, move just its
 binary into an empty directory, verify its notices with `licenses -strict`
 and run it with an empty PATH before the HTTP tests. This check uses Go 1.27.5 for
 the embedded toolchain notices and uses the local locked runtime from `make runtime` or
