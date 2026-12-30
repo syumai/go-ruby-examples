@@ -54,5 +54,5 @@ test-lock:
 	export GRUBY_GEM_PLATFORM=arm64-darwin GRUBY_BUNDLER_SHA256=$(BUNDLER_SHA); \
 	unset GRUBY_BUNDLE_WITH GRUBY_BUNDLE_WITHOUT; \
 	"$(BASE_GRUBY)" run "$$work/check_lock.rb"; \
-	GRUBY_BUNDLE_WITHOUT=development:test "$(BASE_GRUBY)" run "$$work/check_lock.rb"; \
+	GRUBY_BUNDLE_PRUNE=1 GRUBY_BUNDLE_WITHOUT=development:test "$(BASE_GRUBY)" run "$$work/check_lock.rb"; \
 	cmp url/Gemfile "$$work/Gemfile"; cmp url/Gemfile.lock "$$work/Gemfile.lock"

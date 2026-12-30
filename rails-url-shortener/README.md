@@ -9,7 +9,9 @@ aggregating traffic.
 With an up-to-date standard gruby on PATH, run `make test-lock`. This
 copies the upstream Gemfile and lock to a temporary directory, selects
 the locked arm64-darwin Ruby files and checks the guest Bundler specs
-for all groups (88) and production (70). The check loads Rack and
+for all groups (88) and production (70). The production check enables
+`GRUBY_BUNDLE_PRUNE=1` and verifies that Brakeman, bundler-audit and
+rubocop-rails-omakase are absent from the guest filesystem. The check loads Rack and
 compares the original files byte for byte. It does not boot Rails.
 The server and application tests below need matching native features.
 

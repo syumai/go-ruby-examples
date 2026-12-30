@@ -7,6 +7,11 @@ locked = Bundler.locked_gems
 specs = Bundler.load.specs
 expected = ENV["BUNDLE_WITHOUT"] == "development:test" ? 70 : 88
 abort "expected #{expected} specs, got #{specs.size}" unless specs.size == expected
+if expected == 70
+  %w[brakeman bundler-audit rubocop-rails-omakase].each do |tool|
+    abort "packaged excluded #{tool}" unless Dir["/locked/gems/#{tool}-*", "/locked/specifications/#{tool}-*"].empty?
+  end
+end
 names = locked.specs.map(&:full_name)
 specs.each do |spec|
   next if spec.name == "bundler"
