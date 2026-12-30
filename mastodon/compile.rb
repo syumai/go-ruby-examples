@@ -11,5 +11,4 @@ Dir.glob('mastodon/app/views/**/*.haml').each do |file|
                             format: file.end_with?('.xml.haml') ? :xhtml : :html)
   compiled = engine.call(File.read(file))
   File.write(file.delete_suffix('.haml') + '.gruby_haml', compiled)
-  File.delete(file)
 end

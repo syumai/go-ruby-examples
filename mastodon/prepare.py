@@ -31,13 +31,6 @@ def sources(name, ref, digest):
         tar.extractall(WORK, filter="data")
 
 
-def patch(path, line):
-    text = path.read_text()
-    if text.count(line) != 1:
-        raise ValueError(f"Unexpected source in {path}")
-    path.write_text(text.replace(line, ""))
-
-
 def prepare():
     WORK.mkdir(exist_ok=True)
     for previous in (SOURCE, WORK / f"webpush-{WEBPUSH}"):
@@ -71,8 +64,10 @@ def prepare():
         shutil.copy2(SOURCE / name, APP / name)
     for name in ("log", "tmp"):
         (APP / name).mkdir()
-    for name in ("LICENSE", "boot.rb", "activity.rb", "rails-html-sanitizer.rb", "config.ru"):
+    for name in ("LICENSE", "boot.rb", "local.rb", "database.yml", "production.rb", "fcntl.rb",
+                 "sqlite_profile.rb", "activity.rb", "rails-html-sanitizer.rb", "config.ru"):
         shutil.copy2(name, ROOT / name)
+    subprocess.run([GRUBY, "gem", "install", "-cache", WORK, "-dir", ROOT / "extras", "profile.txt"], check=True)
     subprocess.run([GRUBY, "gem", "install", "-cache", WORK, "-dir", ROOT / "vendor", "gems.txt"], check=True)
     # Restore the Rails engine controllers and dashboard views outside lib/.
     for key, folder in (("sidekiq-8.1.8", "web"), ("devise-5.0.4", "app")):
@@ -87,22 +82,18 @@ def prepare():
         (shutil.copytree if src.is_dir() else shutil.copy2)(src, dst)
     (ROOT / "vendor/rdf-3.3.4/VERSION").write_text("3.3.4\n")
     shutil.copytree("rails_gems", ROOT / "rails_gems")
+    shutil.copytree("bootsnap", ROOT / "bootsnap")
     rails = ROOT / "rails_gems/gems/rails-8.1.4.1"
     rails.mkdir(parents=True)
     shutil.copy2(ROOT / "vendor/rails-8.1.4.1/MIT-LICENSE", rails / "LICENSE")
     shutil.copy2("Gemfile.gruby", ROOT)
-    shutil.copy2("database.yml", APP / "config/database.yml")
     schema.build(APP)
-    with (APP / "config/environments/production.rb").open("a") as env:
-        env.write("\n" + Path("production.rb").read_text())
     subprocess.run([os.environ.get("RUBY", "ruby"), "compile.rb"], check=True)
-    patch(APP / "config/boot.rb", "require 'bootsnap/setup' # Speed up boot time by caching expensive operations.\n")
-    patch(APP / "config/application.rb", "require_relative '../lib/terrapin/multi_pipe_extensions'\n")
     notices.collect(WORK, ROOT, SOURCE)
     (APP / "config/profile").mkdir()
     initializers = """
         1_hosts active_model_serializers devise doorkeeper inflections mime_types
-        session_store vite simple_form propshaft fast_blank content_security_policy
+        session_store session_activations vite simple_form propshaft fast_blank content_security_policy
         chewy paperclip single_user_mode i18n active_record_encryption
     """
     for name in initializers.split():
@@ -110,23 +101,15 @@ def prepare():
 
     hosts = APP / "config/profile/1_hosts.rb"
     hosts.write_text(hosts.read_text().replace("Rails.env.production? || ", ""))
-    terms = APP / "app/models/terms_of_service.rb"
-    terms.write_text(terms.read_text().replace("now()", "CURRENT_TIMESTAMP"))
-    # Numeric tree paths in PostgreSQL become fixed-width, delimited IDs.
-    tree = APP / "app/models/concerns/status/threading_concern.rb"
-    sql = tree.read_text().replace("ARRAY[id]", "printf('/%020d/', id)")
-    sql = sql.replace("path || statuses.id", "path || printf('%020d/', statuses.id)")
-    sql = sql.replace("NOT statuses.id = ANY(path)", "instr(path, printf('/%020d/', statuses.id)) = 0")
-    sql = sql.replace("array_length(path, 1)", "((length(path) - 1) / 21)")
-    tree.write_text(sql)
-    # Render the upstream Vite logo without an inline SVG XML transformer.
-    branding = APP / "app/helpers/branding_helper.rb"
-    branding.write_text(branding.read_text().replace(
-        "inline_svg_tag 'logo-symbol-wordmark.svg', class: 'logo logo--wordmark', title: 'Mastodon'",
-        "image_tag frontend_asset_path('images/logo-symbol-wordmark.svg'), class: 'logo logo--wordmark', alt: 'Mastodon'"))
     # No PgHero dashboard in the offline profile. Keep the public CSP.
     csp = APP / "config/profile/content_security_policy.rb"
     csp.write_text(csp.read_text().split("Rails.application.reloader.to_prepare do")[0])
+
+    # Fail if a profile accidentally overwrites any upstream application source.
+    for folder in ("app", "config", "lib"):
+        for file in (SOURCE / folder).rglob("*"):
+            if file.is_file() and file.read_bytes() != (APP / file.relative_to(SOURCE)).read_bytes():
+                raise ValueError(f"Changed upstream file: {file}")
 
 
 if __name__ == "__main__":

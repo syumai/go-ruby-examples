@@ -1,6 +1,6 @@
 # Mastodon in one gruby executable
 
-Build a local, read-only [Mastodon v5.0.4](https://github.com/mastodon/mastodon/tree/v5.0.4)
+Build a local [Mastodon v5.0.4](https://github.com/mastodon/mastodon/tree/v5.0.4)
 instance. Open Explore, select the post by `@gruby`, and follow the
 conversation to see the reply. Both records come from [seed.sql](seed.sql).
 
@@ -20,7 +20,7 @@ If your system Ruby is older, set `RUBY` to the absolute path of a suitable
 Ruby executable before building.
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@v0.1.0
+go install github.com/syumai/go-ruby/cmd/gruby@958dbad5343d
 export PATH="$(go env GOPATH)/bin:$PATH"
 ruby -rprism -e 'puts RUBY_DESCRIPTION'
 corepack --version
@@ -70,28 +70,94 @@ npm install --prefix .local/browser --no-save playwright@1.66.1
 NODE_PATH="$PWD/.local/browser/node_modules" make test-browser
 ```
 
+## Local login, posting and federation
+
+The default server accepts GET and HEAD. The write test chooses two
+available loopback ports.
+
+```sh
+make test-federation
+```
+
+[federation.py](federation.py) starts two copies of the same executable in
+empty directories with an empty PATH. Each gets its own SQLite database,
+temporary password and Rails secrets. Both clients submit the Devise login
+form with cookies and a CSRF token, read the OAuth token from the rendered
+page and verify it with `/api/v1/accounts/verify_credentials`. Each sends a
+public text post to `/api/v1/statuses`. The test checks unauthenticated posting,
+idempotent retries, the remote account,
+URI and text on the other server's public timeline, rejects an unauthenticated
+inbox request, and checks worker completions through `/__jobs`.
+
+Verified on macOS arm64 with Go 1.27.5 and gruby `958dbad5343d`.
+Both logins redirected with 302 and credential checks returned 200.
+Each instance processed one inbound Create and one outbound distribution,
+and ran DistributionWorker twice. Repeating a post with the same
+Idempotency-Key returned the original status ID. Anonymous POST requests
+to the status API and inbox returned 401. The read-only Chromium check
+also passed on the same binary.
+
+To keep two servers running for manual use, run the following in one shell.
+Use a disposable password. Sign in at <http://localhost:9292/auth/sign_in>
+with `gruby@example.invalid` and the printed password. Use separate browser
+profiles for the two ports because localhost cookies are shared.
+
+```sh
+export MASTODON_DEMO_PASSWORD="$(openssl rand -hex 18)"
+export GRUBY_INBOX_TOKEN="$(openssl rand -hex 32)"
+printf '%s\n' "$MASTODON_DEMO_PASSWORD"
+start_peer() {
+  ADDR="127.0.0.1:$1" LOCAL_DOMAIN="localhost:$1" MASTODON_PEER="localhost:$2" \
+    ./server -jobs 150 -inbox-port "$2" -env LOCAL_DOMAIN -env MASTODON_PEER \
+      -env GRUBY_INBOX_TOKEN -env MASTODON_DEMO_PASSWORD
+}
+start_peer 9292 9293 &
+start_peer 9293 9292 &
+wait
+```
+
+Stop both servers when done. All messages, credentials and pending jobs
+disappear when their process exits. For a single interactive instance use
+`./server -jobs 150 -env MASTODON_DEMO_PASSWORD` after exporting the password.
+
 ## Scope and adaptations
 
-This is a packaging and public web UI example. It accepts GET and HEAD.
-Do not enter credentials. Sign-in, registration, posting, persistent data,
-federation, background workers, streaming, mail and media processing are
-outside the demo. Only the routes exercised by the tests are verified.
-The full Mastodon test suite requires the upstream service environment.
+This is a loopback exercise with trusted peers. Keep both processes local.
+The verified write paths are form login and public plain text posts via
+the API. Registration, persistent storage, streaming, mail, link previews,
+uploads and the full signed-in browser experience are outside this test.
+The full Mastodon test suite requires its upstream service environment.
 
+- [local.rb](local.rb) connects Sidekiq's client to a bounded, in-process
+  WASI job queue. MockRedis is pinned separately in [profile.txt](profile.txt).
+  The server polls one job per interval, sharing a single VM with requests.
+  Jobs run Mastodon's worker classes without a separate Sidekiq daemon.
+  There is no durable queue or equivalent of Sidekiq's retry middleware.
+- The two peers are provisioned at startup. After the distribution worker
+  runs, Mastodon's CreateNote serializer produces an ActivityPub Create.
+  The host posts it to the fixed loopback inbox. The receiving adapter
+  validates the shared bearer token, actor, URI and public Note shape,
+  skips fetching reply collections, and hands the activity to Mastodon's
+  processing worker. This local transport uses neither public discovery
+  nor HTTP signatures. It cannot federate with Internet servers.
+- The build checks every original file in Mastodon's `app`, `lib` and
+  `config` against the pinned source, including the original Haml templates.
+  Runtime adaptations live in this example and the generated profile.
 - [prepare.py](prepare.py) verifies Mastodon and webpush archives and
   checks the versions in [gems.txt](gems.txt) against the bundled upstream
   Gemfile.lock. The original Gemfile and lock are preserved. Upstream
   targets Ruby 4.0.10 and Bundler 4.1.1. The demo boots with
   [Gemfile.gruby](Gemfile.gruby) and [boot.rb](boot.rb), using gruby's
   adapters and a selected set of initializers. Some native gems are
-  present as source packages only. Bootsnap and Terrapin's fcntl patch
-  are omitted from the staged boot path.
+  present as source packages only. The profile disables Bootsnap
+  and exposes no native pipe operations to Terrapin.
 - [compile.rb](compile.rb) runs the locked Haml compiler with native Prism
   at build time. Action View executes the resulting Ruby templates at
   request time. The login layout uses the packaged Vite wordmark.
 - [schema.py](schema.py) derives 123 SQLite tables and two views from
-  Mastodon's Rails schema. It adapts PostgreSQL types and omits secondary
-  indexes and foreign keys. The staging script translates the terms date
+  Mastodon's Rails schema. It adapts PostgreSQL types and keeps only the unique
+  indexes needed for counters and status URIs. Foreign keys are omitted.
+  [sqlite_profile.rb](sqlite_profile.rb) translates the terms date
   comparison and recursive conversation queries for SQLite.
 - [production.rb](production.rb) selects memory caching and local HTTP.
   [activity.rb](activity.rb) uses local counters and sets for activity
@@ -106,9 +172,9 @@ The full Mastodon test suite requires the upstream service environment.
 
 Mastodon includes its [AGPLv3 license](https://github.com/mastodon/mastodon/blob/v5.0.4/LICENSE).
 The MIT license here covers the example's original build and integration
-code. The generated application includes third-party code and changes to
-Mastodon. Keep the matching sources, build scripts and changes available.
-Review [go-ruby distribution notes](https://github.com/syumai/go-ruby/blob/v0.1.0/DISTRIBUTION.md)
+code. The generated application includes third-party code and a custom
+Mastodon runtime profile. Keep the matching sources, build scripts and changes available.
+Review [go-ruby distribution notes](https://github.com/syumai/go-ruby/blob/958dbad5343d/DISTRIBUTION.md)
 and the individual application and asset licenses before distributing
 or hosting a modified build. The notice scan includes a superset of
 frontend packages and cannot determine license compatibility. No generated

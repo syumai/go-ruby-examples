@@ -6,7 +6,8 @@ Review the MySQL driver source requirements and the URL shortener’s restricted
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
 separate directory and a standard Rack entry point. The examples are tested
-with [gruby v0.1.0](https://github.com/syumai/go-ruby/releases/tag/v0.1.0).
+with [gruby v0.1.0](https://github.com/syumai/go-ruby/releases/tag/v0.1.0)
+except for Mastodon, whose cooperative jobs require the newer revision below.
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -15,7 +16,7 @@ with [gruby v0.1.0](https://github.com/syumai/go-ruby/releases/tag/v0.1.0).
 | Roda 3.111.0 | [roda/config.ru](roda/config.ru) | Routing, JSON and POST bodies |
 | Sinatra 4.2.2 | [sinatra/config.ru](sinatra/config.ru) | A modular application |
 | Rails 8.1.4.1 | [rails/config.ru](rails/config.ru) | [Coffee inventory](rails/README.md) with ERB, Turbo Frames, Stimulus and SQLite3 |
-| [Mastodon 5.0.4](mastodon/) | [mastodon/config.ru](mastodon/config.ru) | Read-only Explore UI, public timeline and conversation in a single executable |
+| [Mastodon 5.0.4](mastodon/) | [mastodon/config.ru](mastodon/config.ru) | Explore UI, sign-in, posting and two local ActivityPub peers |
 
 ## Install gruby
 
@@ -23,8 +24,8 @@ with [gruby v0.1.0](https://github.com/syumai/go-ruby/releases/tag/v0.1.0).
 go install github.com/syumai/go-ruby/cmd/gruby@latest
 ```
 
-If your Go proxy still serves an older revision, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@v0.1.0`.
+For Mastodon, install the tested build
+with `go install github.com/syumai/go-ruby/cmd/gruby@958dbad5343d`.
 Make sure the Go binary directory is on your PATH.
 
 ## Build one example
@@ -72,6 +73,8 @@ to a compatible machine. `make run` starts it without rebuilding.
 * [Mastodon](mastodon/) serves its upstream Rails and React UI at
   http://localhost:9292. Open the sample post to see the reply. This
   local preview runs without PostgreSQL, Redis or a separate asset server.
+  Run `make test-federation` with the pinned gruby revision above to test
+  login, posting and background delivery between two copies.
 
 ### Test
 

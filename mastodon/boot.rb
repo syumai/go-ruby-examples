@@ -53,10 +53,16 @@ ActionView::Template.register_template_handler(:gruby_haml, ->(_template, source
   require feature
 end
 ENV['RAILS_SERVE_STATIC_FILES'] = 'true'
+ENV['DISABLE_BOOTSNAP'] = '1'
+$LOAD_PATH.unshift('/')
+require 'terrapin'
 require '/mastodon/config/application'
 Mastodon::Application.configure do
+  config.paths.add "config/database", with: "/database.yml"
+  config.paths.add "config/environments", with: "/production.rb"
   config.paths.add "config/initializers", with: "/mastodon/config/profile", glob: "**/*.rb"
 end
 require '/mastodon/config/environment'
 Chewy.request_strategy = :bypass
 require '/activity'
+require '/sqlite_profile'

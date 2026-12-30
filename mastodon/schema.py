@@ -1,4 +1,4 @@
-"""Derive a read-only demo database from Mastodon's generated Rails schema."""
+"""Derive an ephemeral demo database from Mastodon's generated Rails schema."""
 from pathlib import Path
 import re
 import sqlite3
@@ -39,5 +39,7 @@ def build(app):
         for name, query in re.findall(r'^  create_view "(\w+)".*?<<-SQL\n(.*?)^  SQL$', schema, re.M | re.S):
             query = re.sub(r"::(text|bigint)", "", query)
             conn.execute(f'CREATE VIEW "{name}" AS {query}')
+        for table, field in (("account_stats", "account_id"), ("status_stats", "status_id"), ("statuses", "uri")):
+            conn.execute(f"CREATE UNIQUE INDEX unique_{table}_{field} ON {table}({field})")
         conn.executescript(Path("seed.sql").read_text())
     conn.close()
