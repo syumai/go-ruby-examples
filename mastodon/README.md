@@ -5,7 +5,7 @@ instance. Open Explore, select the post by `@gruby`, and follow the
 conversation to see the reply. Both records come from [seed.sql](seed.sql).
 
 The server runs Mastodon's Rails application and controllers on CRuby
-4.1.0 (wasm32-wasi). It serves the upstream Vite build, renders Mastodon's
+4.1.0 (wasm64-wasi). It serves the upstream Vite build, renders Mastodon's
 Haml templates and uses Active Record to query a bundled SQLite database.
 Only the `server` executable is needed at runtime. There is no host Ruby,
 Node, Redis, PostgreSQL, container or separate assets directory to start.
@@ -20,7 +20,7 @@ If your system Ruby is older, set `RUBY` to the absolute path of a suitable
 Ruby executable before building.
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@a9bcb14accea
+go install github.com/syumai/go-ruby/cmd/gruby@v0.2.0
 export PATH="$(go env GOPATH)/bin:$PATH"
 ruby -rprism -e 'puts RUBY_DESCRIPTION'
 corepack --version
@@ -36,7 +36,7 @@ Use `make clean` to remove the generated files and the server.
 ./server
 ```
 
-Wait for the listening address. Cold startup can take about a minute.
+Wait for the listening address. Cold startup and the first page render can each take several minutes. The worker can grow to 1 GiB.
 Open [Explore](http://localhost:9292/), [the demo post](http://localhost:9292/@gruby/1)
 or [the public timeline API](http://localhost:9292/api/v1/timelines/public).
 The public origin is configured for localhost on port 9292. Keep the
@@ -89,7 +89,7 @@ idempotent retries, the remote account,
 URI and text on the other server's public timeline, rejects an unauthenticated
 inbox request, and checks worker completions through `/__jobs`.
 
-Verified on macOS arm64 with Go 1.27.5 and gruby `a9bcb14accea`.
+Verified on macOS arm64 with Go 1.27.5 and gruby `v0.2.0`.
 Both logins redirected with 302 and credential checks returned 200.
 Each instance processed one inbound Create and one outbound distribution,
 and ran DistributionWorker twice. Repeating a post with the same
@@ -175,7 +175,7 @@ Mastodon includes its [AGPLv3 license](https://github.com/mastodon/mastodon/blob
 The MIT license here covers the example's original build and integration
 code. The generated application includes third-party code and a custom
 Mastodon runtime profile. Keep the matching sources, build scripts and changes available.
-Review [go-ruby distribution notes](https://github.com/syumai/go-ruby/blob/a9bcb14accea/DISTRIBUTION.md)
+Review [go-ruby distribution notes](https://github.com/syumai/go-ruby/blob/v0.2.0/DISTRIBUTION.md)
 and the individual application and asset licenses before distributing
 or hosting a modified build. The notice scan includes a superset of
 frontend packages and cannot determine license compatibility. No generated

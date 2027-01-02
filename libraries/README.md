@@ -5,7 +5,7 @@
 Use Go 1.27.5+ and run these commands here.
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@latest
+go install github.com/syumai/go-ruby/cmd/gruby@v0.2.0
 gruby build -o examples main.rb
 ```
 

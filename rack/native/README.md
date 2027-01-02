@@ -1,6 +1,6 @@
 # Rack with native C extensions
 
-This server runs CRuby on wasm32-wasi. It uses four unmodified gems from
+This server runs CRuby on wasm64-wasi. It uses four unmodified gems from
 [Gemfile.lock](Gemfile.lock). Only their C extensions execute natively.
 
 | Gem | What the example checks |
@@ -21,7 +21,7 @@ Set `GRUBY_RUBY` to choose the Ruby that runs extconf.rb. Only build
 trusted extensions. Their C code runs with host privileges in both modes.
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@latest
+go install github.com/syumai/go-ruby/cmd/gruby@v0.2.0
 make build
 ```
 
@@ -56,7 +56,7 @@ curl 'http://127.0.0.1:9292/?name=%3CRuby%3E'
 curl http://127.0.0.1:9292/status
 ```
 
-The status response reports `wasm32-wasi`, the selected mode and all four
+The status response reports `wasm64-wasi`, the selected mode and all four
 gem versions. Stop with Ctrl-C. Move just `server` to a compatible machine.
 No Ruby, gruby, compiler, gem directory or package is needed at runtime.
 

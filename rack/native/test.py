@@ -23,7 +23,7 @@ with subprocess.Popen(
 
         status = json.loads(get("/status"))
         print(status)
-        assert status["platform"] == "wasm32-wasi"
+        assert status["platform"] == "wasm64-wasi"
         assert status["mode"] in ("link", "load")
         if os.getenv("GRUBYNATIVE"):
             assert status["mode"] == os.environ["GRUBYNATIVE"]

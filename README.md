@@ -5,9 +5,9 @@
 Review the MySQL driver source requirements and the URL shortener’s restricted development dependencies before packaging. The project’s [MIT license](LICENSE) covers its original code.
 
 Serve a Ruby application from Go with CRuby 4.1.0. Each framework has a
-separate directory and a standard Rack entry point. The examples are tested
-with [gruby v0.1.0](https://github.com/syumai/go-ruby/releases/tag/v0.1.0)
-except for Rails and Mastodon, which use the newer revision below.
+separate directory and a standard Rack entry point. These examples target
+[gruby v0.2.0](https://github.com/syumai/go-ruby/releases/tag/v0.2.0)
+with the Memory64 runtime. Rebuild any native extension packages with this SDK.
 
 | Application | Entry point | What it exercises |
 | --- | --- | --- |
@@ -21,11 +21,9 @@ except for Rails and Mastodon, which use the newer revision below.
 ## Install gruby
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@latest
+go install github.com/syumai/go-ruby/cmd/gruby@v0.2.0
 ```
 
-For Rails and Mastodon, install the tested build
-with `go install github.com/syumai/go-ruby/cmd/gruby@a9bcb14accea`.
 Make sure the Go binary directory is on your PATH.
 
 ## Build one example

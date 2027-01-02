@@ -13,7 +13,7 @@ Gem.clear_paths
 require "error_highlight"
 require "bundler"
 # Only the Ruby files from this locked variant are installed. The process
-# still reports RUBY_PLATFORM as wasm32-wasi and uses statically linked code.
+# still reports RUBY_PLATFORM as wasm64-wasi and uses statically linked code.
 platform = Gem::Platform.new("arm64-darwin")
 Gem.platforms = [Gem::Platform::RUBY, platform]
 Bundler.define_singleton_method(:local_platform) { platform }

@@ -7,7 +7,7 @@ export COREPACK_ENABLE_DOWNLOAD_PROMPT := 0
 .PHONY: build run test test-browser test-federation clean
 build:
 	python3 prepare.py
-	"$(GRUBY)" rack build -root .local/guest -workers 1 -I /vendor/rack-3.2.9/lib -env RAILS_ENV=production -env RACK_ENV=production -o server /config.ru
+	"$(GRUBY)" rack build -root .local/guest -workers 1 -max-memory 1073741824 -I /vendor/rack-3.2.9/lib -env RAILS_ENV=production -env RACK_ENV=production -o server /config.ru
 	./server licenses -strict > .local/notices.txt
 
 run:

@@ -21,8 +21,8 @@ def isolated_server(browser=False):
             try:
                 with selectors.DefaultSelector() as ready:
                     ready.register(server.stdout, selectors.EVENT_READ)
-                    if not ready.select(240):
-                        raise TimeoutError("Mastodon startup exceeded 240s")
+                    if not ready.select(480):
+                        raise TimeoutError("Mastodon startup exceeded 480s")
                 addr = server.stdout.readline().strip()
                 if not re.fullmatch(r"127\.0\.0\.1:\d+", addr):
                     raise RuntimeError(f"Mastodon failed to start: {addr!r}")
@@ -38,7 +38,7 @@ def isolated_server(browser=False):
 
 
 def verify(addr):
-    client = http.client.HTTPConnection(addr, timeout=120)
+    client = http.client.HTTPConnection(addr, timeout=420)
 
     def get(path, status=200):
         client.request("GET", path, headers={"Host": "localhost:9292"})

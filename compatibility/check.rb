@@ -1,4 +1,4 @@
-$LOAD_PATH.unshift("/logger", "/stdlib", "/stdlib/wasm32-wasi")
+$LOAD_PATH.unshift("/logger", "/stdlib", "/stdlib/#{RUBY_PLATFORM}")
 require "rbconfig"
 $LOAD_PATH << "/compat"
 gems = GRUBY_NATIVE_GEMS

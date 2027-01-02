@@ -1,4 +1,4 @@
-$LOAD_PATH.unshift("/stdlib", "/stdlib/wasm32-wasi", "/compat", *Dir["/rspec/*/lib"])
+$LOAD_PATH.unshift("/stdlib", "/stdlib/#{RUBY_PLATFORM}", "/compat", *Dir["/rspec/*/lib"])
 require "rbconfig"
 require "stringio"
 require "rspec/core"

@@ -47,7 +47,7 @@ class Node:
             assert not any(line.startswith(('job:', 'job delivery')) for line in errors.splitlines())
 
     def request(self, path, params=None, expected=200, **headers):
-        conn = HTTPConnection('127.0.0.1', self.port, timeout=240)
+        conn = HTTPConnection('127.0.0.1', self.port, timeout=420)
         headers['Host'] = f'localhost:{self.port}'
         headers['Cookie'] = self.cookies.output(header='', sep=';').strip()
         body = None
@@ -68,7 +68,7 @@ class Node:
             conn.close()
 
     def login(self):
-        for _ in range(240):
+        for _ in range(480):
             assert self.proc.poll() is None, 'server exited'
             try:
                 assert self.request('/health') == 'OK'

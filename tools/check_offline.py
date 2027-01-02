@@ -58,7 +58,7 @@ def check_binary(name, build, dest, mode=None):
             data = response.read()
             if (
                 response.status != expected
-                or (mode and f"wasm32-wasi / {mode}".encode() not in data)
+                or (mode and f"wasm64-wasi / {mode}".encode() not in data)
                 or (name == "rails" and "コーヒー豆の棚".encode() not in data)
                 or (name in ("rack", "rack/native", "roda", "sinatra") and b"Hello, Ruby!" not in data)
             ):

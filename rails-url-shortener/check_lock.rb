@@ -1,6 +1,6 @@
 # Exercise standalone gruby's Bundler setup without loading native features.
 require "rack"
-abort "wrong interpreter" unless RUBY_PLATFORM == "wasm32-wasi"
+abort "wrong interpreter" unless RUBY_PLATFORM == "wasm64-wasi"
 abort "unfrozen lock" unless Bundler.frozen_bundle?
 abort "wrong archive variant" unless Bundler.local_platform.to_s == "arm64-darwin"
 locked = Bundler.locked_gems

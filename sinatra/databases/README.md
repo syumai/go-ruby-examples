@@ -5,7 +5,7 @@
 Install [gruby](https://github.com/syumai/go-ruby#the-gruby-command) with Go 1.27.5+ and build from this directory.
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@latest
+go install github.com/syumai/go-ruby/cmd/gruby@v0.2.0
 gruby rack build -o server -env APP_ENV=production -env RACK_ENV=production -env GRUBY_LOCAL=1 config.ru
 ```
 

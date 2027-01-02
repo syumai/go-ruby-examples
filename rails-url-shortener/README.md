@@ -26,7 +26,7 @@ Set `GRUBY_BASERUBY` if your default Ruby is too old. Only run trusted
 native builds because gem build scripts execute on the host.
 
 ```sh
-go install github.com/syumai/go-ruby/cmd/gruby@latest
+go install github.com/syumai/go-ruby/cmd/gruby@v0.2.0
 make runtime RUBY_WASM=/absolute/path/to/ruby-wasm
 ```
 
@@ -109,7 +109,7 @@ and after execution. The Rails 8.1.4.1 sample and its gem list are separate.
 
 ## WASI compatibility limits
 
-The lock lists Darwin and Linux targets. It has no wasm32-wasi target.
+The lock lists Darwin and Linux targets. It has no wasm64-wasi target.
 Bundler selects the locked arm64-darwin variant for package resolution.
 The host extracts only Ruby sources and data, strips extension build
 instructions from the staged gemspecs and excludes native shared libraries.
